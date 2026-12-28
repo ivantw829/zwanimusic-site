@@ -40,6 +40,8 @@
   function duck() { if (bedDuck) bedDuck.gain.setTargetAtTime(listening() || document.querySelector('.screen iframe') ? 0 : 1, ctx.currentTime, .25); }
   ['play', 'pause', 'ended', 'dye-screen'].forEach(function (n) { document.addEventListener(n, duck, true); });
   ['pointerup', 'keydown'].forEach(function (n) { addEventListener(n, function first() { removeEventListener(n, first, true); wake(); }, true); });
+  // 從精神疾病專題回來是整頁重新載入：訪客剛點過連結，瀏覽器允許的話背景聲直接接上，不允許就等第一次點擊
+  if (document.referrer.indexOf(location.origin + '/mental/') === 0) document.addEventListener('DOMContentLoaded', wake); // 等 sfx-data.js 載完
   document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (sound) ctx.resume(); });
   function play(name) {
     if (name === 'tick') { // 滑過的聲音，要等訪客先點過一次才會有
