@@ -35,7 +35,7 @@
 
     if (!bar) { // 第一次進來才做按鈕，之後回到這一頁沿用
       bar = document.createElement('div'); bar.className = 'reel-controls wrap';
-      bar.innerHTML = '<div class="reel-buttons"><button class="button" type="button" data-go="-1">' + icon('prev') + '上一部<span class="sr">：' + name + '</span></button><button class="button reel-pause" type="button"></button><button class="button" type="button" data-go="1">下一部<span class="sr">：' + name + '</span>' + icon('next') + '</button></div><p class="reel-count"></p><i class="reel-bar" aria-hidden="true"></i>';
+      bar.innerHTML = '<div class="reel-buttons"><button class="button" type="button" data-go="-1">' + icon('prev') + '<span class="button-word">上一部</span><span class="sr">：' + name + '</span></button><button class="button reel-pause" type="button"></button><button class="button" type="button" data-go="1"><span class="button-word">下一部</span><span class="sr">：' + name + '</span>' + icon('next') + '</button></div><p class="reel-count"></p><i class="reel-bar" aria-hidden="true"></i>';
       reel.appendChild(bar);
       bar.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;

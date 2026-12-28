@@ -41,14 +41,14 @@
 [hidden] { display: none !important; }
 html { font-size: 100%; background: var(--ink); -webkit-text-size-adjust: 100%; scrollbar-color: var(--mark) var(--ink); scroll-padding-top: 1em; }
 body {
-  margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--ink); color: var(--soft); overflow-x: clip; overflow-wrap: break-word;
+  margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; background: var(--ink); color: var(--soft); overflow-x: clip; overflow-wrap: break-word;
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; font-size: 1.0625em; line-height: 1.85;
 }
 main { flex: 1; position: relative; overflow: clip; }
 img, svg { display: block; max-width: 100%; }
 img { height: auto; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
-.wrap { position: relative; z-index: 2; width: 100%; max-width: 78.5em; margin: 0 auto; padding: 0 1.25em; }
+.wrap { position: relative; z-index: 2; width: 100%; max-width: 78.5em; margin: 0 auto; padding: 0 calc(1.25em + env(safe-area-inset-right, 0px)) 0 calc(1.25em + env(safe-area-inset-left, 0px)); }
 ::selection { background: var(--mark); color: #000; }
 
 h1, h2, h3, h4, .pull, .tagline, .platforms b, .track-title, .footer-name, .mail, .ghosts, .loader, .cut, .frames b, .gate b, .listen b {
@@ -385,10 +385,10 @@ main section { position: relative; }
 .player-close { margin: 1em 0 0; }
 
 /* ??? */
-.void { height: calc(100vh - 4.25em); min-height: 30em; }
+.void { height: calc(100vh - 4.25em); height: calc(100svh - 4.25em); min-height: 30em; }
 .orbit { position: fixed; inset: 0; background: #01030a; }
 .orbit.live { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; } .orbit.live.held { cursor: grabbing; }
-.orbit-pad { position: fixed; right: .75em; bottom: 1em; z-index: 2; display: grid; gap: .375em; } .orbit-pad[hidden] { display: none; }
+.orbit-pad { position: fixed; right: calc(.75em + env(safe-area-inset-right, 0px)); bottom: calc(1em + env(safe-area-inset-bottom, 0px)); z-index: 2; display: grid; gap: .375em; } .orbit-pad[hidden] { display: none; }
 .orbit-pad button { display: grid; place-items: center; width: 2.75em; height: 2.75em; padding: 0; isolation: isolate; position: relative; border: 0; background: none; color: #fff; cursor: pointer; }
 .orbit-pad button::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-hud); background: #1c5fd0; } .orbit-pad button:hover { color: #01102b; } .orbit-pad button:hover::before { background: #cfe4ff; }
 .orbit canvas, .orbit-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -592,14 +592,6 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
   .site-footer .wrap { padding-right: 20em; } .powered { position: absolute; right: 1.25em; bottom: 0; margin: 0; }
 }
 
-/* 手機：往下滑收起選單，往上滑就浮出來（js/fx.js 加上 tucked） */
-@media (max-width: 39.99em) and (min-height: 26em) {
-  html { scroll-padding-top: 7.5em; }
-  .site-header:not(.bare) { position: sticky; top: 0; }
-  .site-header.tucked:not(:focus-within) { transform: translateY(-120%); visibility: hidden; }
-  .motion .site-header { transition: transform .35s var(--flow), visibility .35s; }
-}
-
 /* 畫面外的動畫先停著，省電 */
 .away .art *, .away .platforms li { animation-play-state: paused !important; }
 
@@ -631,3 +623,166 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
   .platforms a, .listen-card, .gate { border-color: LinkText; }
   .slider input { -webkit-appearance: auto; appearance: auto; }
 }
+
+/* ---------- 手機 ---------- */
+/* 主選單固定在畫面底部，拇指按得到。只有夠高的螢幕才固定；橫拿或把字放很大時，選單留在頁首 */
+@media (max-width: 39.99em) and (min-height: 26em) {
+  :root { --bar: calc(3.625em + env(safe-area-inset-bottom, 0px)); }
+  html { scroll-padding-bottom: 5em; }
+  .site-header nav { position: fixed; left: 0; right: 0; bottom: 0; width: auto; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); background: var(--ink); border-top: .125em solid var(--mark); }
+  .site-header nav ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; }
+  .site-header nav a { display: grid; place-items: center; min-height: 3.5em; padding: .25em 0; text-align: center; }
+  .site-header nav a::after { left: 22%; right: 22%; bottom: .5em; }
+  .site-header nav a:focus-visible { outline-offset: -.25em; box-shadow: none; }
+  .site-header:not(.bare) ~ .site-footer { padding-bottom: calc(2em + var(--bar)); }
+  /* 打字時讓出空間給鍵盤 */
+  body:has(input[type="text"]:focus, input[type="email"]:focus, textarea:focus) .site-header nav { visibility: hidden; }
+}
+@media (max-width: 39.99em) {
+  .site-header .wrap { padding-top: .375em; padding-bottom: .25em; }
+  .logo { width: 4.25em; }
+  .fx-controls { margin-right: -.5em; }
+  .fx-controls button { min-height: 3.25em; }
+  .site-header.bare .wrap { flex-wrap: nowrap; gap: .5em; padding-top: calc(.75em + env(safe-area-inset-top, 0px)); } .bare .button { flex: none; padding: .5em 1em; } .bare .fx-controls { margin: 0; } .bare .fx-controls button { padding: .25em .5em; white-space: nowrap; }
+  .site-footer { padding-top: 2.5em; }
+  .site-footer li a { display: inline-flex; align-items: center; min-height: 2.75em; padding: 0; }
+  .site-footer ul { gap: 0 1.5em; margin: .5em 0; }
+  .powered { margin-top: 1.5em; }
+
+  /* 主頁 */
+  .hero-grid { min-height: 36em; }
+  .hero-copy { padding-bottom: 1.5em; }
+
+  /* 關於、文字頁 */
+  .about { padding: 1.5em 0 4em; }
+  .about-grid { gap: 1.5em; }
+  .vert { margin-bottom: 0; }
+  .torn-card { padding: 2.75em 1.25em 2.25em; }
+  .about .torn-card { margin: 0 -.5em; }
+  .plain { padding-top: 1.5em; padding-bottom: 4em; }
+
+  /* 影片與音樂 */
+  .page-head { padding-top: 1.25em; padding-bottom: .25em; }
+  .page-head h1 { font-size: 4em; }
+  .reels { padding-bottom: 4em; }
+  .reel { padding: 1.75em 0 .75em; }
+  .reel-head { margin-bottom: 1em; }
+  .reel-head h2 { font-size: 2.25em; }
+  .reel-controls { flex-wrap: nowrap; gap: .75em; padding-top: .75em; }
+  .reel-buttons { flex: none; flex-wrap: nowrap; }
+  .reel-buttons .button { min-width: 2.75em; padding: .25em .875em; }
+  .reel-buttons .button[data-go] svg { width: 1.25em; height: 1.25em; margin: 0; }
+  .reel-buttons .button-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .reel-count { padding: 0; font-size: .9375em; line-height: 1.4; }
+  .reel-bar { display: none; }
+  .listen { gap: .75em; margin: 1em 0; }
+  .listen-card { min-height: 5.75em; padding-left: 9em; }
+  .listen-card::before { width: 5.75em; } .listen-card::after { left: 2.7em; top: .2em; width: 5.35em; }
+  .listen-card .ico { left: 2.99em; width: 1.9375em; height: 1.9375em; }
+  .listen-text b { font-size: 1.3125em; white-space: nowrap; }
+  .gates { padding-top: 2.5em; }
+
+  /* 浸墨 */
+  .album-hero { padding: 0 0 2em; }
+  .case { height: 16em; }
+  .album-hero h1 { font-size: 3.5em; }
+  .album-hero .wrap > p { margin-bottom: .75em; }
+  .tracks, .mvs, .finish { padding: 2em 0; }
+  /* 一首一列：墨由左往右滲，越長的歌滲得越遠 */
+  .tracklist { grid-template-columns: minmax(0, 1fr); gap: .25em; margin-top: 1.25em; }
+  .tracklist > li { display: grid; grid-template-columns: 1.75em minmax(0, 1fr) auto auto 2.75em; align-items: center; column-gap: .5em; min-height: 4em; padding: .25em .25em .25em .625em; }
+  .tracklist > li::before { font-size: 1.5em; }
+  .tracklist > li::after { right: auto; top: 0; bottom: 0; width: var(--len); height: auto; background: linear-gradient(90deg, #1c0a04, #3a1406 50%, #7a2a09); -webkit-mask: linear-gradient(90deg, #000 calc(100% - 1.5em), transparent); mask: linear-gradient(90deg, #000 calc(100% - 1.5em), transparent); }
+  .tracklist > li:hover::after, .tracklist > li:focus-within::after { width: 100%; height: auto; }
+  .motion .tracklist > li::after { animation: none; transition: width .9s var(--flow); }
+  .track-title { margin: 0; font-size: 1.3125em; letter-spacing: .02em; writing-mode: horizontal-tb; }
+  .track-title.duo { display: block; } .duo > span { writing-mode: horizontal-tb; } .duo small { display: block; margin: 0; font-size: .7em; }
+  .tracklist .dur { order: 0; margin: 0; }
+  .tracklist .full { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; font-size: 0; }
+  .tracklist .full .ext { width: 1.125rem; height: 1.125rem; margin: 0; }
+  .tracklist .full .sr { position: absolute; }
+  /* 試聽視窗從底部升起 */
+  .player { width: 100%; max-width: none; max-height: 88vh; max-height: 88svh; margin: auto 0 0; padding: 1.25em 1.25em 0; border-width: .125em 0 0; overscroll-behavior: contain; }
+  .player-top { grid-template-columns: 5.5em minmax(0, 1fr); gap: 1em; margin-bottom: .75em; } .player-top .meta { display: none; }
+  .slider input { height: 2.75em; }
+  .player-more { margin: .75em 0 .5em; }
+  .player-close { position: sticky; bottom: 0; z-index: 1; margin: .75em -1.25em 0; padding: .625em 1.25em calc(.625em + env(safe-area-inset-bottom, 0px)); background: #0b0807; }
+  .player-close .button { width: 100%; }
+
+  /* 社群 */
+  .community { padding: 1em 0 2.5em; }
+  .community-top { gap: 0; }
+  .community h1 { margin-bottom: 0; font-size: 3em; }
+  .star { max-width: 17em; }
+  .platforms { gap: 1.125em .75em; margin: .5em 0 3em; }
+  .platforms a { width: 6.125em; max-width: 27vw; gap: .25em; box-shadow: .25em .3125em 0 #2f8cff; }
+  .platforms .ico { width: 2.25em; height: 2.25em; }
+  .platforms b { font-size: .875em; }
+  .platforms .ext { display: none; }
+  .discord { gap: .75em; } .discord > .ico { width: 4em; height: 4em; }
+  .members { padding: 1.5em 0 3em; }
+  .screening { gap: 2.5em; } .screen { margin-right: .75em; box-shadow: .375em .375em 0 var(--mark), .75em .75em 0 #ff8a2b; }
+  .screening-text h2 { font-size: 2.125em; }
+  .play { left: .5em; bottom: .5em; font-size: 1em; }
+  .tickets { gap: .75em; }
+  .ticket { grid-template-columns: 8.5em minmax(0, 1fr); grid-template-rows: auto; align-items: stretch; }
+  .ticket img { height: 100%; min-height: 4.8em; aspect-ratio: auto; }
+  .ticket b { padding: .5em .75em; line-height: 1.45; }
+  .stub { padding: .25em; font-size: .8125em; letter-spacing: .05em; }
+  .lives { gap: 1.25em; margin-top: 2.5em; } .live-link { font-size: 1.125em; padding: .5em 0; }
+
+  /* 合作 */
+  .contact { padding: 1.25em 0 4em; } .contact .wrap { gap: 1.5em; }
+  .contact h1 { font-size: 2.25em; }
+  .contact .barcode { display: none; }
+  .contact-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: .75em; }
+  .contact-info > * { grid-column: 1 / -1; } .contact-info > p { margin-bottom: .75em; }
+  .contact-info > .mail { grid-column: 1; font-size: 1.375em; } .mail a { display: inline-block; padding: .3em 0; }
+  .contact-info > .mail + p { grid-column: 2; }
+  #copy-mail { padding: .5em 1em; }
+  form .button { width: 100%; } .send ul { display: grid; } .send { padding: 1em; }
+}
+/* 一行放不下時，長度換到歌名下面，歌名才不會被擠斷 */
+@media (max-width: 27em) {
+  .tracklist > li { grid-template-columns: 1.75em minmax(0, 1fr) auto 2.75em; }
+  .tracklist > li::before, .tracklist .try, .tracklist .full { grid-row: 1 / span 2; }
+  .tracklist > li::before { grid-column: 1; } .tracklist .try { grid-column: 3; } .tracklist .full { grid-column: 4; }
+  .track-title { grid-area: 1 / 2; align-self: end; } .tracklist .dur { grid-area: 2 / 2; align-self: start; line-height: 1.3; }
+  .track-title.duo { line-height: 1.1; } .duo small { display: inline; }
+}
+
+@media (max-width: 39.99em) { .orbit-pad button { width: 3.375em; height: 3.375em; } }
+/* 最窄的手機 */
+@media (max-width: 22em) {
+  .bare .button { padding: .5em .625em; letter-spacing: 0; } .bare .fx-controls { gap: 0; } .bare .fx-controls button { padding: .25em; }
+  .listen-card { padding-left: 8.5em; } .listen-text b { font-size: 1.1875em; letter-spacing: 0; } .listen-card .ext { width: .875em; height: .875em; margin-left: .2em; }
+}
+/* 手機把畫面放大到 200% 左右：放不下就往下排，不要超出畫面 */
+@media (max-width: 19.99em) {
+  .site-header.bare .wrap, .reel-controls, .reel-buttons { flex-wrap: wrap; }
+  .reel-buttons { flex: 0 1 auto; }
+  .listen-card { padding-left: 6.5em; } .listen-card::after { display: none; } .listen-text b { white-space: normal; }
+  .contact .wrap, .listen, .field { grid-template-columns: minmax(0, 1fr); } .field label { overflow-wrap: anywhere; }
+  .listen-card { grid-template-columns: minmax(0, 1fr) auto; } .listen-text { overflow-wrap: anywhere; } .listen-text b { font-size: 1em; }
+  .contact-info, .ticket { grid-template-columns: minmax(0, 1fr); } .contact-info > .mail, .contact-info > .mail + p { grid-column: 1; }
+  .contact h1 { font-size: 2em; } .mail { overflow-wrap: anywhere; }
+}
+/* 手機橫拿：選單在頁首，按鈕和連結加高才好按 */
+@media (hover: none) and (max-height: 30em) { .site-header nav a { display: grid; place-items: center; min-height: 2.75em; } .fx-controls button { min-height: 3.25em; } .site-footer li a, .tracklist .full { display: inline-flex; align-items: center; min-height: 3em; } .orbit-pad { grid-template-columns: repeat(2, auto); } .orbit-pad button { width: 3.375em; height: 3.375em; } }
+
+/* 觸控螢幕點完後，瀏覽器會讓滑過效果停在原地，所以取消，改成按下去才有反應 */
+@media (hover: none) {
+  a, button, summary, label { -webkit-tap-highlight-color: rgba(255, 138, 43, .25); }
+  .button:hover:not(:active)::before, .player-links a:hover:not(:active)::before { background-size: 100% 0; }
+  .motion .button:hover:not(:active), .motion .player-links a:hover:not(:active) { transform: none; }
+  .listen-card:hover:not(:focus-visible)::after { translate: none; } .motion .listen-card:hover::after { animation: none; }
+  .motion .frames a:hover:not(:focus-visible) img { scale: none; animation: none; }
+  .motion .platforms a:hover:not(:active) { transform: none; }
+  .motion .video:hover:not(:focus-visible)::before { animation: none; } .video:hover:not(:focus-visible)::after { border-color: transparent; }
+  .motion .gate-ink:hover img, .motion .gate-void:hover .void-map { transform: none; }
+  .lives ul:hover .live-link:not(:active) { color: var(--paper); } .motion .live-link:hover { translate: none; }
+  .ticket:hover:not(:active) { background: #fff; color: #0a1630; }
+  .motion .listen-card, .motion .frames a, .motion .ticket { transition: scale .2s; }
+  .motion .listen-card:active, .motion .frames a:active, .motion .ticket:active, .motion .gate:active { scale: .98; }
+}
+@media (hover: none) and (max-width: 39.99em) { .tracklist > li:not(:has(:focus-visible))::after { width: var(--len); } }

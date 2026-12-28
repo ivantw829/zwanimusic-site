@@ -342,6 +342,11 @@
     fetchAhead(el);
   });
 
+  document.addEventListener('pointerdown', function (event) { // 觸控沒有滑過，手指一按下就先抓
+    if (event.pointerType === 'mouse' || !event.target.closest) return;
+    var el = event.target.closest('a'); if (el) fetchAhead(el);
+  }, { passive: true });
+
   /* ---------- 表單 ---------- */
   var last = 0;
   function wireForm(form) {
@@ -398,14 +403,6 @@
 
   /* ---------- 頁首 ---------- */
   var header;
-  /* 手機：往下滑收起選單，往上滑就浮出來 */
-  var lastY = scrollY;
-  addEventListener('scroll', function () {
-    var d = scrollY - lastY;
-    if (Math.abs(d) < 8) return;
-    lastY = scrollY;
-    header.classList.toggle('tucked', d > 0 && scrollY > header.offsetHeight);
-  }, { passive: true });
 
   /* 不在畫面裡的區塊，動畫先停著 */
   var eye = window.IntersectionObserver && new IntersectionObserver(function (list) { list.forEach(function (e) { e.target.classList.toggle('away', !e.isIntersecting); }); }, { rootMargin: '150px' });
@@ -439,7 +436,6 @@
     }
     items = page.items;
     header.querySelector('.wrap').appendChild(box);
-    header.classList.remove('tucked');
     measure();
   }
   current = { key: key(location.pathname), title: document.title, head: headOf(document), theme: root.dataset.theme || '', y: 0, parts: PARTS.map(function (s) { return document.querySelector(s); }) };

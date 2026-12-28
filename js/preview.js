@@ -30,6 +30,8 @@
 
     if (!ready) {
       box.dataset.ready = '1';
+      var probe = new Audio(); probe.volume = .5;
+      if (probe.volume !== .5) volume.closest('.slider').hidden = true; // iPhone 只能用側邊按鍵調音量，滑桿沒有作用就不顯示
       ['timeupdate', 'play', 'pause', 'ended', 'loadedmetadata'].forEach(function (n) { audio.addEventListener(n, draw); });
       audio.addEventListener('timeupdate', function () { if (audio.currentTime >= 30) audio.pause(); });
       toggle.addEventListener('click', function () { if (audio.paused) play(); else audio.pause(); });

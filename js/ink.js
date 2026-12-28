@@ -34,7 +34,11 @@
     var view = canvas.view = canvas.view || bleed(canvas), timer = 0;
     if (!view) return;
     function go() { clearInterval(timer); if (Dye.moving()) timer = setInterval(function () { if (!document.hidden) view.draw(1 / FPS); }, 1000 / FPS); }
-    function size() { view.size(); }
+    var wide = 0, tall = 0;
+    function size() { // 手機網址列收合只會改變一點高度，不用重畫
+      if (innerWidth === wide && Math.abs(innerHeight - tall) < 160) return;
+      wide = innerWidth; tall = innerHeight; view.size();
+    }
     size(); go(); addEventListener('resize', size); document.addEventListener('dye-motion', go);
     return function () { clearInterval(timer); removeEventListener('resize', size); document.removeEventListener('dye-motion', go); };
   });
