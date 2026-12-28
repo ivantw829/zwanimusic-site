@@ -1,4 +1,5 @@
-// 音效、過場、景深、換頁。音效只在訪客操作時響，每聲都不到 2 秒，沒有背景音樂。
+// 音效、過場、景深、換頁。操作音效只在訪客操作時響。背景有一層很輕的白噪音，和精神疾病三部曲專題網站同一段，
+// 訪客第一次點擊或按鍵之後才開始，試聽歌曲或播放嵌入影片時會先淡出。
 // 音效和動畫都能在頁首關掉，選擇會記在訪客自己的瀏覽器。系統設定「減少動態效果」時，動畫預設關閉。
 (function () {
   'use strict';
@@ -9,7 +10,7 @@
   function rand(a, b) { return a + Math.random() * (b - a); }
 
   /* ---------- 音效 ---------- */
-  var ctx, out, bank = {}, ready, lastTick = 0;
+  var ctx, out, bank = {}, ready, lastTick = 0, bed, bedDuck;
   function wake() {
     if (!sound) return false;
     if (!ctx) {
@@ -21,11 +22,25 @@
         for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
         return ctx.decodeAudioData(a.buffer).then(function (b) { bank[k] = b; }, function () {});
       }));
+      ready.then(ambience);
     }
     if (ctx.state === 'suspended') ctx.resume();
     // 正在播放歌曲試聽時不插嘴
-    return !Array.prototype.some.call(document.querySelectorAll('audio'), function (a) { return !a.paused; });
+    return !listening();
   }
+  function listening() { return Array.prototype.some.call(document.querySelectorAll('audio'), function (a) { return !a.paused; }); }
+  // 背景白噪音：檔案、循環點、音量、淡入時間都和專題網站的 js/sound.js 一樣
+  function ambience() {
+    if (bed || !bank.bed) return;
+    var g = ctx.createGain(); bed = ctx.createBufferSource(); bed.buffer = bank.bed; bed.loop = true; bed.loopStart = .25; bed.loopEnd = 6.25;
+    g.gain.setValueAtTime(0, ctx.currentTime); g.gain.linearRampToValueAtTime(.16, ctx.currentTime + 2.5);
+    bedDuck = ctx.createGain(); bed.connect(g); g.connect(bedDuck); bedDuck.connect(out); bed.start(0, .25);
+    duck();
+  }
+  function duck() { if (bedDuck) bedDuck.gain.setTargetAtTime(listening() || document.querySelector('.screen iframe') ? 0 : 1, ctx.currentTime, .25); }
+  ['play', 'pause', 'ended', 'dye-screen'].forEach(function (n) { document.addEventListener(n, duck, true); });
+  ['pointerup', 'keydown'].forEach(function (n) { addEventListener(n, function first() { removeEventListener(n, first, true); wake(); }, true); });
+  document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (sound) ctx.resume(); });
   function play(name) {
     if (name === 'tick') { // 滑過的聲音，要等訪客先點過一次才會有
       if (!ctx || ctx.state !== 'running' || performance.now() - lastTick < 90) return;
