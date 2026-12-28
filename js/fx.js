@@ -501,9 +501,19 @@
       if (get()) { play('intro'); var p = at(event, b); burst(p[0], p[1], .7); }
     });
     show(); box.appendChild(b);
+    return function (v) { if (v !== get()) { set(v); show(); } };
   }
-  toggle('音效', function () { return sound; }, function (v) { sound = v; save('dye-sound', v); if (!v && ctx) ctx.suspend(); });
-  toggle('動畫', function () { return motion; }, function (v) { motion = v; save('dye-motion', v); root.classList.toggle('motion', v); root.classList.remove('intro'); measure(); document.dispatchEvent(new Event('dye-motion')); });
+  var setSound = toggle('音效', function () { return sound; }, function (v) { sound = v; save('dye-sound', v); if (!v && ctx) ctx.suspend(); });
+  var setMotion = toggle('動畫', function () { return motion; }, function (v) { motion = v; save('dye-motion', v); root.classList.toggle('motion', v); root.classList.remove('intro'); measure(); document.dispatchEvent(new Event('dye-motion')); });
+  /* 在另一個分頁或精神疾病專題改了開關，按上一頁回來時也要跟著變 */
+  function sync() {
+    var s, m;
+    try { s = localStorage.getItem('dye-sound'); m = localStorage.getItem('dye-motion'); } catch (e) { return; }
+    if (s) setSound(s !== 'off');
+    if (m) setMotion(m !== 'off');
+  }
+  addEventListener('storage', sync);
+  addEventListener('pageshow', function (e) { if (e.persisted) sync(); });
 
   /* 進入一個頁面：第一次先整理好，之後直接換上 */
   function enter(page) {

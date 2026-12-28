@@ -585,7 +585,7 @@ a.trilogy-go:hover::before, a.trilogy-go:focus-visible::before { background-size
 .site-footer p { margin-bottom: .5em; }
 .footer-name { font-size: 1.75em; color: var(--paper); }
 .site-footer ul { display: flex; flex-wrap: wrap; gap: .25em 1.5em; margin: 1em 0; }
-.site-footer li a { display: inline-block; padding: .25em 0; }
+.site-footer p a, .site-footer li a { display: inline-block; padding: .25em 0; }
 .powered { margin-top: 2.5em; }
 .powered a { display: inline-block; }
 .powered img { width: 17em; height: auto; }
@@ -856,8 +856,15 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
 /* 手機橫拿：選單在頁首，按鈕和連結加高才好按 */
 @media (hover: none) and (max-height: 30em) { .site-header nav a { display: grid; place-items: center; min-height: 2.75em; } .fx-controls button { min-height: 3.25em; } .site-footer li a, .tracklist .full { display: inline-flex; align-items: center; min-height: 3em; } .orbit-pad { grid-template-columns: repeat(2, auto); } .orbit-pad button { width: 3.375em; height: 3.375em; } }
 
+/* 手機橫拿時畫面很矮，專輯盒移到右邊，標題和收聽按鈕一進來就看得到 */
+@media (min-width: 40em) and (max-width: 61.99em) and (max-height: 30em) {
+  .album-hero { padding-top: .5em; } .album-hero > .wrap > p { max-width: 24em; } .album-hero h1 { font-size: 3.5em; }
+  .case { position: absolute; left: 46%; top: 0; width: 54%; height: 19em; }
+}
+
 /* 觸控螢幕點完後，瀏覽器會讓滑過效果停在原地，所以取消，改成按下去才有反應 */
 @media (hover: none) {
+  .site-footer p a, .site-footer li a { display: inline-flex; align-items: center; min-height: 2.75em; } .site-footer ul { gap: 0 1.5em; }
   a, button, summary, label { -webkit-tap-highlight-color: rgba(255, 138, 43, .25); }
   .button:hover:not(:active)::before, .player-links a:hover:not(:active)::before { background-size: 100% 0; }
   .motion .button:hover:not(:active), .motion .player-links a:hover:not(:active) { transform: none; }

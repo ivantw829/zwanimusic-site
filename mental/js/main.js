@@ -10,12 +10,15 @@
   (function () {
     var b = $('#motion');
     function paint() { b.textContent = '動畫：' + (calm ? '關' : '開'); b.dataset.on = !calm; }
+    function set(off) { root.classList.toggle('calm', off); document.dispatchEvent(new Event('dye-motion')); paint(); }
     b.addEventListener('click', function () {
-      root.classList.toggle('calm', !calm);
-      try { localStorage.setItem('dye-motion', calm ? 'on' : 'off'); } catch (e) {}
-      document.dispatchEvent(new Event('dye-motion')); paint();
+      set(!calm);
+      try { localStorage.setItem('dye-motion', calm ? 'off' : 'on'); } catch (e) {}
       if (!calm) SND.play('intro');
     });
+    /* 在官網或另一個分頁改了開關，回到這一頁時跟著變 */
+    function sync() { var v = null; try { v = localStorage.getItem('dye-motion'); } catch (e) {} if (v && (v === 'off') !== calm) set(v === 'off'); }
+    addEventListener('storage', sync); addEventListener('pageshow', function (e) { if (e.persisted) sync(); });
     paint();
   })();
 
@@ -95,6 +98,8 @@
     }, 285);
   }
   addEventListener('hashchange', route);
+  /* 跳到主要內容：只移動焦點，不改網址，免得被當成換分頁 */
+  $('.skip').addEventListener('click', function (e) { e.preventDefault(); views[current || 'home'].focus(); });
   tabs.forEach(function (a) {
     a.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') SND.play('tick'); });
     a.addEventListener('click', function () { if (a.dataset.tab === current) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); });

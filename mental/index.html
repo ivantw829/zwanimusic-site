@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/bubble.webp" type="image/webp">
 <link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 <script>
 (function (d) { // 和官網共用同一個動畫設定，沒設定過就看裝置的「減少動態效果」
   var m = null; try { m = localStorage.getItem('dye-motion'); } catch (e) {}
@@ -37,6 +37,7 @@
   <small id="loader-source"></small>
 </div>
 
+<a class="skip" href="#main">跳到主要內容</a>
 <nav class="bar" aria-label="主要分頁">
   <a class="back" href="https://zw.asdtw.org/" data-home aria-label="返回官網"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M11 5 4 12l7 7M4.500 12H20"/></svg><span>返回官網</span></a>
   <a href="#home" data-tab="home">主頁</a>
@@ -47,7 +48,7 @@
 </nav>
 <div id="cut" aria-hidden="true"></div>
 
-<main>
+<main id="main">
 
 <!-- 主頁 -->
 <section class="view" id="view-home" tabindex="-1">
@@ -93,7 +94,7 @@
   </div>
   <p class="sub" id="hero-sub">史詩級影片製作中</p>
 
-  <a class="tank" href="#stories" aria-label="病友匿名投稿，前往投稿分頁">
+  <a class="tank" href="#stories">
     <img class="tank-crystal" data-z=".16" src="assets/crystal.webp" alt="" aria-hidden="true" loading="lazy">
     <h2>病友匿名投稿</h2>
     <div class="slots" id="slots" aria-hidden="true"></div>
@@ -113,21 +114,21 @@
   <div class="eye" aria-hidden="true"><img data-z=".3" src="assets/eye.webp" alt=""><img class="slip" data-z=".3" src="assets/eye-strip.webp" alt=""></div>
 
   <article class="chap">
-    <h2 class="vert">精神疾病三部曲</h2>
+    <h1 class="vert">精神疾病三部曲</h1>
     <div class="txt">
       <p class="lead"><span>當我噴出</span><span>「我有精神疾病」，</span><span>閣下又該</span><span>如何應對？</span></p>
       <p>精神疾病三部曲是由大染缸工作室耗時近一年打造的巔峰鉅作，<span class="nb">若你有空大便，</span>就有空使用你的肉眼觀看。</p>
   <ol class="tri">
     <li><a href="https://www.youtube.com/watch?v=FIU28cmTD_E" target="_blank" rel="noopener">
-      <h3 class="hang"><span>「對不起，</span><span>我有精神疾病」</span></h3>
+      <h2 class="hang"><span>「對不起，</span><span>我有精神疾病」</span></h2>
       <p>本片為網路社會觀察紀錄，以刻意保留部分資訊之方式，呈現網路使用者面對自述患有精神疾病者時之留言反應。</p>
       <span class="meta"><em>在 YouTube 觀看</em></span><span class="date">2026 年 4 月 13 日</span></a></li>
     <li><a href="https://www.youtube.com/watch?v=ECOsz6dOLmY" target="_blank" rel="noopener">
-      <h3><span>網友以為的</span><span>精神疾病be like:</span></h3>
+      <h2><span>網友以為的</span><span>精神疾病be like:</span></h2>
       <p>本片針對第一部影片公開後各界所提之質疑，包括內容真實性及對病友之影響，彙整為十六項並逐項說明。</p>
       <span class="meta"><em>在 YouTube 觀看</em></span><span class="date">2026 年 8 月 7 日</span></a></li>
     <li class="now"><a href="#home" id="tri-3">
-      <h3><span>我採訪了100位</span><span>精神疾病患者</span></h3>
+      <h2><span>我採訪了100位</span><span>精神疾病患者</span></h2>
       <p>本片彙整病友及其身邊人士之投稿，歸納其中反覆出現之困境，並援引相關研究文獻進行檢視。</p>
       <span class="meta"></span><span class="date">影片製作中</span></a></li>
   </ol>
@@ -191,8 +192,8 @@
 <script src="data/quiz.js"></script>
 <script src="js/sfx-data.js"></script>
 <script src="js/crack-data.js"></script>
-<script src="js/sound.js?v=1"></script>
-<script src="js/main.js?v=1"></script>
+<script src="js/sound.js?v=2"></script>
+<script src="js/main.js?v=2"></script>
 <script src="js/game.js?v=2"></script>
 <script src="js/crack.js?v=1"></script>
 <script src="js/water-data.js"></script>

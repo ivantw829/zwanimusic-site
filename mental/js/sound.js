@@ -54,6 +54,14 @@ window.Sound = (function () {
     if (!(e.target.closest && e.target.closest('a,button,.bub')) && !(window.Crack && Crack.armed())) play('intro');
   }
   addEventListener('pointerup', first, true); addEventListener('keydown', first, true);
+  /* 在官網或另一個分頁改了開關，回到這一頁時跟著變 */
+  function sync() {
+    var v = null; try { v = localStorage.getItem('dye-sound'); } catch (e) {}
+    if (!v || (v !== 'off') === on) return;
+    on = !on; paint();
+    if (ctx) { if (on) ctx.resume(); else ctx.suspend(); }
+  }
+  addEventListener('storage', sync); addEventListener('pageshow', function (e) { if (e.persisted) sync(); });
   btn.addEventListener('click', function () {
     on = !on; paint(); try { localStorage.setItem('dye-sound', on ? 'on' : 'off'); } catch (e) {}
     if (on) { start(); play('intro'); } else if (ctx) ctx.suspend();
