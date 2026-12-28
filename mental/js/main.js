@@ -50,7 +50,7 @@
 
   /* ── 分頁：切換時保留各自的捲動位置 ── */
   var views = { home: $('#view-home'), about: $('#view-about'), stories: $('#view-stories'), game: $('#view-game') };
-  var names = { home: '我採訪了100位精神疾病患者｜大染缸', about: '簡介｜大染缸精神疾病三部曲', stories: '投稿｜大染缸精神疾病三部曲', game: '遊戲｜大染缸精神疾病三部曲' };
+  var names = { home: '大染缸 精神疾病三部曲', about: '簡介｜大染缸', stories: '投稿｜大染缸', game: '遊戲｜大染缸' };
   var tabs = document.querySelectorAll('[data-tab]'), current = null, scrolls = {};
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   addEventListener('scroll', function () { if (current) scrolls[current] = scrollY; }, { passive: true });
