@@ -9,7 +9,7 @@
   /* ── 動畫開關：外觀和設定都跟官網一致，關掉後裝飾動態全部停下 ── */
   (function () {
     var b = $('#motion');
-    function paint() { b.textContent = '動畫：' + (calm ? '關' : '開'); b.dataset.on = !calm; }
+    function paint() { $('span', b).textContent = '動畫：' + (calm ? '關' : '開'); b.dataset.on = !calm; }
     function set(off) { root.classList.toggle('calm', off); document.dispatchEvent(new Event('dye-motion')); paint(); }
     b.addEventListener('click', function () {
       set(!calm);
@@ -33,7 +33,7 @@
     try { last = +(localStorage.getItem('card') || -1); } catch (e) {}
     do { n = Math.floor(Math.random() * cards.length); } while (cards.length > 1 && n === last);
     try { localStorage.setItem('card', n); } catch (e) {}
-    cards[n].text.split(/(?<=，)/).forEach(function (part) { p.append(el('span', '', part)); }); $('#loader-source').textContent = cards[n].source || '';
+    (cards[n].text.match(/[^，]+，?/g) || []).forEach(function (part) { p.append(el('span', '', part)); }); $('#loader-source').textContent = cards[n].source || '';
     var done = false;
     function leave() {
       if (done) return; done = true;
@@ -42,7 +42,7 @@
       startSlots(); SND.intro();
     }
     var font = document.fonts ? document.fonts.load('900 40px "Display Ming"', cards[n].text) : Promise.resolve();
-    Promise.race([font.catch(function () {}), new Promise(function (r) { setTimeout(r, 2000); })]).then(function () {
+    Promise.race([font.catch(function () {}), new Promise(function (r) { setTimeout(r, 900); })]).then(function () {
       box.classList.add('on');
       setTimeout(leave, SITE.loader.holdMs);
     });
@@ -148,6 +148,8 @@
       y = scrollY; draw();
     }
     addEventListener('scroll', wake, { passive: true }); addEventListener('resize', measure); addEventListener('load', measure);
+    /* 延後載入的圖片載好之後高度才確定，要重算 */
+    var again = 0; items.forEach(function (o) { if (!o.n.complete) o.n.addEventListener('load', function () { clearTimeout(again); again = setTimeout(measure, 120); }); });
     if (matchMedia('(pointer:fine)').matches) addEventListener('pointermove', function (e) { if (current !== 'home') return; tx = .5 - e.clientX / innerWidth; ty = .5 - e.clientY / innerHeight; wake(); });
     document.addEventListener('dye-motion', function () {
       cancelAnimationFrame(raf); raf = 0; tx = ty = mx = my = 0;
@@ -279,6 +281,11 @@
   /* 先把圖解碼好，第一次換頁才不會卡 */
   addEventListener('load', function () {
     ['plate1', 'plate2', 'plate3', 'bubble', 'orb2', 'splat1', 'peony', 'ribbon1', 'ribbon2', 'thorn', 'column', 'eye'].forEach(function (n) { var i = new Image(); i.src = 'assets/' + n + '.webp'; if (i.decode) i.decode().catch(function () {}); });
+  });
+
+  /* 簡介頁眼角的水滴：不急著用，等網頁載完再拿 */
+  addEventListener('load', function () {
+    ['js/water-data.js', 'js/water.js?v=1'].forEach(function (src) { var n = document.createElement('script'); n.src = src; n.async = false; document.body.append(n); });
   });
 
   if (SITE.home) document.querySelectorAll('[data-home]').forEach(function (a) { a.href = SITE.home; });

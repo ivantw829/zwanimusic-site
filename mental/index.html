@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>大染缸 精神疾病三部曲</title>
-<meta name="description" content="大染缸精神疾病三部曲專題網站，收錄病友與身邊的人匿名寫下的經歷。">
+<meta name="description" content="精神疾病三部曲專題網站。">
 <meta name="theme-color" content="#050505">
 <link rel="canonical" href="https://zw.asdtw.org/mental/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="大染缸 ZWaniMusic">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:title" content="大染缸 精神疾病三部曲">
-<meta property="og:description" content="大染缸精神疾病三部曲專題網站，收錄病友與身邊的人匿名寫下的經歷。">
+<meta property="og:description" content="精神疾病三部曲專題網站。">
 <meta property="og:url" content="https://zw.asdtw.org/mental/">
 <meta property="og:image" content="https://zw.asdtw.org/mental/og/home.jpg">
 <meta property="og:image:width" content="1200">
@@ -19,13 +19,18 @@
 <meta property="og:image:alt" content="側臉頭像裡打結的線，從嘴巴被拉出來">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/bubble.webp" type="image/webp">
-<link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="preload" href="fonts/display-900.woff2?v=3" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=7">
+<!-- 內文字型的對照表很大，不要擋住畫面：先用手機內建的字，載好再換 -->
+<link rel="stylesheet" href="css/fonts.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="css/fonts.css"></noscript>
 <script>
 (function (d) { // 和官網共用同一個動畫設定，沒設定過就看裝置的「減少動態效果」
   var m = null; try { m = localStorage.getItem('dye-motion'); } catch (e) {}
   d.classList.add('js', 'loading');
   if (m ? m === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('calm');
+  /* 程式一直沒載到時，也要讓人看得到字 */
+  setTimeout(function () { if (d.classList.contains('loading')) d.classList.remove('loading', 'js'); }, 7000);
 })(document.documentElement);
 </script>
 </head>
@@ -40,11 +45,16 @@
 <a class="skip" href="#main">跳到主要內容</a>
 <nav class="bar" aria-label="主要分頁">
   <a class="back" href="https://zw.asdtw.org/" data-home aria-label="返回官網"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M11 5 4 12l7 7M4.500 12H20"/></svg><span>返回官網</span></a>
+  <div class="tabs">
   <a href="#home" data-tab="home">主頁</a>
   <a href="#about" data-tab="about">簡介</a>
   <a href="#stories" data-tab="stories">投稿</a>
   <a href="#game" data-tab="game">遊戲</a>
-  <div class="fx-controls"><button id="sound" type="button">音效：開</button><button id="motion" type="button">動畫：開</button></div>
+  </div>
+  <div class="fx-controls">
+    <button id="sound" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="fill" d="M2.8 9h4.400l5.600-4.700v15.4L7.200 15H2.800z"/><path class="yes" d="M15.800 9a4.300 4.300 0 0 1 0 6M18.600 6.200a8.200 8.200 0 0 1 0 11.6"/><path class="no" d="m16.200 9.400 5.200 5.200M21.400 9.400l-5.200 5.200"/></svg><span>音效：開</span></button>
+    <button id="motion" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g class="yes"><path d="M1.800 13C4.800 8.400 8.300 6.600 12 6.600s7.200 1.800 10.200 6.400c-3 4.200-6.500 5.900-10.200 5.900S4.800 17.200 1.800 13zM5.600 7.300 4.200 5M12 4.700V2.200M18.400 7.300 19.800 5"/><circle class="fill" cx="12" cy="12.700" r="3.300"/></g><path class="no" d="M1.800 10.500c3 4.200 6.500 5.900 10.200 5.900s7.200-1.700 10.200-5.900M5 13.900l-1.900 2.500M9.400 16l-.8 3M14.600 16l.8 3M19 13.900l1.900 2.500"/></svg><span>動畫：開</span></button>
+  </div>
 </nav>
 <div id="cut" aria-hidden="true"></div>
 
@@ -53,24 +63,24 @@
 <!-- 主頁 -->
 <section class="view" id="view-home" tabindex="-1">
   <div class="art" aria-hidden="true">
-    <img class="a-glitch" data-depth="6" data-z=".42" src="assets/glitch.webp" alt="">
-    <img class="a-col c1" data-z=".3" src="assets/column.webp" alt="">
-    <img class="a-col c2" data-z=".22" src="assets/column.webp" alt="">
-    <img class="a-splat whole p1" data-depth="10" data-z=".14" src="assets/peony.webp" alt="">
-    <img class="a-splat p2" data-depth="14" data-z=".06" src="assets/splat1.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-glitch" data-depth="6" data-z=".42" src="assets/glitch.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-col c1" data-z=".3" src="assets/column.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-col c2" data-z=".22" src="assets/column.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-splat whole p1" data-depth="10" data-z=".14" src="assets/peony.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-splat p2" data-depth="14" data-z=".06" src="assets/splat1.webp" alt="">
     <svg class="a-wire" data-z=".34" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMin slice" fill="none" stroke="#e8701f" stroke-width="3">
       <path d="M-10 210H90V300H210V250H330M-10 420H60V520H170V470H250V600H120V700H-10M1450 160H1350V240H1240V330H1330V410H1450M1450 560H1380V640H1260V740H1390V830H1450M210 300V380H300"/>
       <g fill="#e8701f" stroke="none"><circle cx="330" cy="250" r="7"/><circle cx="250" cy="470" r="9"/><circle cx="1240" cy="330" r="9"/><circle cx="1260" cy="740" r="7"/><circle cx="300" cy="380" r="5"/></g>
     </svg>
-    <img class="a-thorn" data-depth="22" data-z="-.24" src="assets/thorn.webp" alt="">
-    <img class="a-rib r1" data-depth="30" data-z="-.16" src="assets/ribbon1.webp" alt="">
-    <img class="a-rib r2" data-depth="26" data-z="-.3" src="assets/ribbon2.webp" alt="">
-    <img class="a-splat whole p4" data-depth="8" data-z=".2" src="assets/daisy.webp" alt="">
-    <img class="a-col c3" data-z=".36" src="assets/column.webp" alt="">
-    <img class="orb o1" data-depth="12" data-z=".24" src="assets/bubble.webp" alt="">
-    <img class="orb o2" data-depth="18" data-z=".08" src="assets/chrome.webp" alt="">
-    <img class="orb o3" data-depth="40" data-z="-.55" src="assets/orb2.webp" alt="">
-    <img class="orb o4" data-depth="34" data-z="-.42" src="assets/bubble.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-thorn" data-depth="22" data-z="-.24" src="assets/thorn.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-rib r1" data-depth="30" data-z="-.16" src="assets/ribbon1.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-rib r2" data-depth="26" data-z="-.3" src="assets/ribbon2.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-splat whole p4" data-depth="8" data-z=".2" src="assets/daisy.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-col c3" data-z=".36" src="assets/column.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="orb o1" data-depth="12" data-z=".24" src="assets/bubble.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="orb o2" data-depth="18" data-z=".08" src="assets/chrome.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="orb o3" data-depth="40" data-z="-.55" src="assets/orb2.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="orb o4" data-depth="34" data-z="-.42" src="assets/bubble.webp" alt="">
     <i class="a-line l1"></i><i class="a-line l2"></i>
   </div>
 
@@ -90,7 +100,7 @@
         <g class="spin"></g>
       </svg>
     </div>
-    <img class="torn" src="assets/frame.webp" alt="" aria-hidden="true">
+    <img loading="lazy" fetchpriority="low" class="torn" src="assets/frame.webp" alt="" aria-hidden="true">
   </div>
   <p class="sub" id="hero-sub">史詩級影片製作中</p>
 
@@ -105,13 +115,13 @@
 <!-- 簡介 -->
 <section class="view" id="view-about" tabindex="-1" hidden>
   <div class="art about-art" aria-hidden="true">
-    <img class="a-col b5" data-z=".34" src="assets/column.webp" alt="">
-    <img class="a-rib b1" data-z="-.2" src="assets/ribbon2.webp" alt="">
-    <img class="b2" data-z=".18" src="assets/brain.webp" alt="">
-    <img class="b3" data-z="-.32" src="assets/thorn.webp" alt="">
-    <img class="b4 whole" data-z=".26" src="assets/glass.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-col b5" data-z=".34" src="assets/column.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-rib b1" data-z="-.2" src="assets/ribbon2.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="b2" data-z=".18" src="assets/brain.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="b3" data-z="-.32" src="assets/thorn.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="b4 whole" data-z=".26" src="assets/glass.webp" alt="">
   </div>
-  <div class="eye" aria-hidden="true"><img data-z=".3" src="assets/eye.webp" alt=""><img class="slip" data-z=".3" src="assets/eye-strip.webp" alt=""></div>
+  <div class="eye" aria-hidden="true"><img loading="lazy" fetchpriority="low" data-z=".3" src="assets/eye.webp" alt=""><img loading="lazy" fetchpriority="low" class="slip" data-z=".3" src="assets/eye-strip.webp" alt=""></div>
 
   <article class="chap">
     <h1 class="vert">精神疾病三部曲</h1>
@@ -163,16 +173,17 @@
   </header>
   <div class="tools"><button id="shuffle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.2L3.5 9M3.5 4v5h5M4 13a8 8 0 0 0 14.3 4.2l2.2-2.2M20.5 20v-5h-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>刷新泡泡</button></div>
   <div class="pool" id="pool"></div>
+  <p class="erase-line"><button id="erase" type="button" aria-haspopup="dialog">我要刪除投稿</button></p>
 </section>
 
 <!-- 遊戲 -->
 <section class="view" id="view-game" tabindex="-1" hidden>
   <div class="art game-art" aria-hidden="true">
-    <img class="a-col q1" data-z=".3" src="assets/column.webp" alt="">
-    <img class="a-splat whole q2" data-z=".16" src="assets/spark.webp" alt="">
-    <img class="a-rib q3" data-z="-.2" src="assets/ribbon1.webp" alt="">
-    <img class="a-thorn q4" data-z="-.3" src="assets/thorn.webp" alt="">
-    <img class="q5" data-z=".12" src="assets/chrome-star.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-col q1" data-z=".3" src="assets/column.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-splat whole q2" data-z=".16" src="assets/spark.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-rib q3" data-z="-.2" src="assets/ribbon1.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="a-thorn q4" data-z="-.3" src="assets/thorn.webp" alt="">
+    <img loading="lazy" fetchpriority="low" class="q5" data-z=".12" src="assets/chrome-star.webp" alt="">
   </div>
   <div class="quiz" id="quiz"></div>
 </section>
@@ -187,16 +198,14 @@
 
 <div class="grain" aria-hidden="true"></div>
 <noscript><style>#loader{display:none}.view[hidden]{display:block!important}</style></noscript>
-<script src="data/site.js"></script>
-<script src="data/stories.js?v=2"></script>
+<!-- 音效、水滴的資料比較大，由 js/sound.js 和 js/main.js 在畫面出來之後才載入 -->
+<script src="data/site.js" fetchpriority="high"></script>
+<script src="data/stories.js?v=2" fetchpriority="high"></script>
+<script src="js/sound.js?v=4" fetchpriority="high"></script>
+<script src="js/main.js?v=4" fetchpriority="high"></script>
 <script src="data/quiz.js"></script>
-<script src="js/sfx-data.js"></script>
-<script src="js/crack-data.js"></script>
-<script src="js/sound.js?v=3"></script>
-<script src="js/main.js?v=3"></script>
 <script src="js/game.js?v=2"></script>
-<script src="js/crack.js?v=1"></script>
-<script src="js/water-data.js"></script>
-<script src="js/water.js?v=1"></script>
+<script src="js/crack.js?v=2"></script>
+<script src="js/erase.js?v=1"></script>
 </body>
 </html>

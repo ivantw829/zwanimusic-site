@@ -1,6 +1,6 @@
-@font-face{font-family:"Display Ming";src:url(../fonts/display-900.woff2?v=2) format("woff2");font-weight:900;font-display:block}
-@font-face{font-family:"Display Ming";src:url(../fonts/display-punct-a.woff2) format("woff2");font-weight:900;font-display:block;unicode-range:U+FF08,U+FF09,U+FF01,U+FF1F}
-@font-face{font-family:"Display Ming";src:url(../fonts/display-punct-b.woff2) format("woff2");font-weight:900;font-display:block;unicode-range:U+FF0C,U+FF1A}
+@font-face{font-family:"Display Ming";src:url(../fonts/display-900.woff2?v=3) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Display Ming";src:url(../fonts/display-punct-a.woff2) format("woff2");font-weight:900;font-display:swap;unicode-range:U+FF08,U+FF09,U+FF01,U+FF1F}
+@font-face{font-family:"Display Ming";src:url(../fonts/display-punct-b.woff2) format("woff2");font-weight:900;font-display:swap;unicode-range:U+FF0C,U+FF1A}
 
 :root{
   --ink:#070504; --paper:#f4f1ec; --dim:#a9a39c;
@@ -54,6 +54,7 @@ html:not(.js) #loader{display:none}
 .bar a:hover,.bar a[aria-current]{color:var(--paper)}
 .bar a::after{content:"";position:absolute;left:8px;right:8px;bottom:5px;height:3px;background:var(--orange);clip-path:polygon(0 35%,18% 10%,47% 30%,80% 0,100% 40%,97% 80%,60% 70%,33% 100%,4% 75%);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.3,.9,.3,1)}
 .bar a[aria-current]::after{transform:none}
+.tabs{display:contents}
 /* 返回官網：放左上角，和右上角的開關對稱 */
 .bar .back{position:absolute;min-height:44px;left:calc(var(--gut) - 8px);display:flex;align-items:center;gap:7px;padding:10px 8px;font:400 .7647em/1 var(--sans);letter-spacing:0;text-indent:0}
 .bar .back::after{content:none}
@@ -61,9 +62,13 @@ html:not(.js) #loader{display:none}
 .back:hover svg{transform:translateX(-3px)}
 /* 音效和動畫開關：和官網右上角同一套外觀 */
 .fx-controls{position:absolute;right:calc(var(--gut) - 10px);display:flex;gap:.2em}
-.fx-controls button{min-height:3.15em;padding:.25em .75em;border:0;background:none;color:#ddd7cf;font:400 .824em/1.6 var(--sans);white-space:nowrap;cursor:pointer}
-.fx-controls button::before{content:"";display:inline-block;width:.625em;height:.625em;margin-right:.5em;border-radius:50%;border:.125em solid currentColor}
-.fx-controls button[data-on="true"]::before{background:var(--orange);border-color:var(--orange);box-shadow:0 0 .75em var(--orange)}
+.fx-controls button{display:inline-flex;align-items:center;gap:.4em;min-height:3.15em;padding:.25em .75em;border:0;background:none;color:#ddd7cf;font:400 .824em/1.6 var(--sans);white-space:nowrap;cursor:pointer}
+.fx-controls svg{flex:none;width:1.5em;height:1.5em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+/* 開著：上色、有聲波或睜眼；關掉：打叉或閉眼。不只靠顏色分辨 */
+.fx-controls [data-on="true"] .fill{fill:var(--orange);stroke:var(--orange)}
+.fx-controls [data-on="true"] .no,.fx-controls [data-on="false"] .yes{display:none}
+.fx-controls [data-on="true"] .yes{transform-origin:50% 55%;animation:wake .4s cubic-bezier(.3,.9,.3,1)}
+@keyframes wake{from{transform:scaleY(.08)}}
 .fx-controls button:hover{color:var(--amber);text-decoration:underline;text-underline-offset:.3em}
 
 /* ───── 換頁：撕開的膠卷條加一道漏光 ───── */
@@ -260,6 +265,7 @@ html:not(.js) #loader{display:none}
 .body p+p{margin-top:.9em}
 .body span{opacity:0;filter:blur(5px)}
 .open .body span{animation:cap .5s ease-out forwards;animation-delay:calc(.18s + var(--n)*var(--step))}
+@keyframes cap-lite{to{opacity:1}}
 @keyframes cap{to{opacity:1;filter:blur(0)}}
 .float{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .float img{position:absolute;left:0;top:0;will-change:transform}
@@ -368,15 +374,23 @@ html:not(.js) #loader{display:none}
 .crack-note{position:absolute;left:50%;bottom:max(34px,env(safe-area-inset-bottom));transform:translateX(-50%);white-space:nowrap;margin:0;padding:13px 24px;border-radius:99px;background:#f0702a;color:#140803;font:900 1.1176em/1.4 var(--ming);animation:note 3.2s both}
 @keyframes note{0%{opacity:0}8%,82%{opacity:1}100%{opacity:0}}
 @media (max-width:1100px){.about-art{opacity:.24}}
+@media (max-width:960px){.bar{gap:18px}.fx-controls{right:calc(var(--gut) - 6px)}.fx-controls button{padding-inline:.45em}}
 @media (max-width:760px){
   /* 內文在手機縮成 16px；html 維持 17px，其他用 em 的字級才不會跟著縮小 */
   .s-head p,.more,.tri p,.q-intro,.r-lead,.r-opts span,.r-why,.verdict p{font-size:.9412em}
-  /* 手機分兩排：上排返回官網和開關，下排分頁 */
-  :root{--bar:96px}
-  .bar{align-items:flex-end;justify-content:space-between;padding:0 calc(var(--gut) - 6px) 4px;gap:0}
-  .fx-controls{top:2px;right:calc(var(--gut) - 12px)}.fx-controls button{font-size:.8235em}
-  .bar a{font-size:.9706em}
-  .bar .back{top:2px;left:calc(var(--gut) - 6px);min-height:44px}
+  /* 手機：返回官網和開關留在上面，分頁移到畫面底部，和官網一樣 */
+  :root{--bar:52px;--tabs:calc(3.625em + env(safe-area-inset-bottom,0px))}
+  .fx-controls{right:calc(var(--gut) - 12px)}.fx-controls button{font-size:.8235em}
+  .bar .back{left:calc(var(--gut) - 6px)}
+  .tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);background:var(--ink);border-top:2px solid var(--orange)}
+  .tabs a{display:grid;place-items:center;min-height:3.5em;padding:0}
+  .tabs a::after{left:24%;right:24%;bottom:8px}
+  .tabs a:focus-visible{outline-offset:-4px}
+  .foot{padding-bottom:calc(30px + 1.3077*var(--tabs))}
+  .crack-note{bottom:calc(20px + var(--tabs))}
+  /* 長文逐句模糊浮現對手機太重，改成單純淡入 */
+  .body span{filter:none}
+  .open .body span{animation-name:cap-lite}
   .title h1{flex-direction:column;font-size:min(13vw,4.9412em)}
   .title{padding-top:70px;padding-bottom:52px}
   .ghost{font-size:13vw}.g1{left:-6%}.g2{right:-6%;bottom:-8px}
@@ -412,4 +426,63 @@ html:not(.js) #loader{display:none}
 .calm *,.calm *::before,.calm *::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important;animation-delay:0s!important}
 .calm .spin use{opacity:.9}
 .calm .float,.calm .slam{display:none}
-@media (max-width:360px){.tools{margin-top:14px}.bar a{font-size:.8824em}.bar a:not(.back){padding-inline:4px}.fx-controls button{padding-inline:.4em}}
+@media (max-width:360px){.tools{margin-top:14px}.fx-controls button{padding-inline:.4em}}
+
+/* ───── 刪除投稿：老電腦的錯誤視窗，換成這個網站的紙色和橘紅 ───── */
+.erase-line{position:relative;z-index:2;margin-top:84px;text-align:center}
+#erase{min-height:44px;padding:8px 12px;border:0;background:none;color:#a39d96;font:400 .7647em/1.6 var(--sans);text-decoration:underline;text-decoration-color:rgba(163,157,150,.5);text-underline-offset:.3em;cursor:pointer}
+#erase:hover{color:var(--paper)}
+.win{width:min(29em,calc(100vw - 48px));max-height:calc(100vh - 40px);overflow:auto;margin:auto;padding:4px;border:2px solid #140803;border-radius:0;background:#e9dcc4;color:#140803;font:400 1em/1.7 var(--sans);box-shadow:inset 2px 2px 0 #fff8ea,inset -2px -2px 0 #a8947a,8px 9px 0 rgba(0,0,0,.6)}
+dialog.win{position:fixed;inset:0;height:max-content}
+.win::backdrop{background:rgba(5,3,2,.74)}
+/* 警告視窗後面拖出一串殘影，像當機時拖著視窗跑 */
+.win.w-warn{box-shadow:inset 2px 2px 0 #fff8ea,inset -2px -2px 0 #a8947a,7px 7px 0 -2px #e9dcc4,7px 7px 0 0 #140803,14px 14px 0 -2px #d8c6a6,14px 14px 0 0 #140803,21px 21px 0 -2px #c0a985,21px 21px 0 0 #140803}
+.w-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px 4px 12px;background:linear-gradient(90deg,#140803 0,#7a2208 62%,#c23a10 100%);color:#fff8ea;font:700 .8824em/1.4 var(--sans)}
+.w-x{flex:none;display:grid;place-items:center;width:36px;height:32px;padding:0;border:1px solid #140803;border-radius:0;background:#e9dcc4;color:#140803;box-shadow:inset 1.5px 1.5px 0 #fff8ea,inset -1.5px -1.5px 0 #a8947a;cursor:pointer}
+.w-x svg{width:13px;fill:none}
+.w-row{display:flex;align-items:flex-start;gap:18px;padding:26px 22px 10px}
+.w-icon{flex:none;width:50px}
+.w-text{min-width:0;flex:1}
+.w-text h2{font-size:1.4118em;line-height:1.4;outline:0;padding-top:4px}
+.w-text p{margin-top:8px;font-size:.9412em}
+.w-text a{color:#7a2208;font-weight:700;overflow-wrap:anywhere}
+.w-text ol{margin:8px 0 0;padding-left:1.4em;font-size:.9412em}
+.w-text .w-key{font-weight:700}
+.w-text .w-said:empty{display:none}
+.w-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:14px 18px 18px}
+.w-btn{min-width:6.2em;min-height:44px;padding:8px 18px;border:1.5px solid #140803;border-radius:0;background:#f4e8d2;color:#140803;font:700 .9412em/1.4 var(--sans);box-shadow:inset 2px 2px 0 #fff,inset -2px -2px 0 #a8947a;cursor:pointer;font-variant-numeric:tabular-nums}
+.w-btn:hover:not(:disabled){background:#ffd9a8}
+.w-btn:active:not(:disabled),.w-x:active{box-shadow:inset 2px 2px 0 #a8947a,inset -2px -2px 0 #fff}
+.w-btn:disabled{color:#6d5f4d;background:#dccdb2;cursor:not-allowed}
+.win :focus-visible{outline:2px dotted #140803;outline-offset:-7px}
+.w-x:focus-visible{outline-offset:-5px}
+.w-ask .w-foot{flex-direction:column;align-items:stretch;padding-top:18px}
+@media (max-width:420px){.w-row{flex-direction:column;gap:10px;padding:20px 18px 6px}.w-foot{justify-content:stretch}.w-btn{flex:1}}
+
+/* ───── 結局 ───── */
+.blinded{overflow:hidden}
+.blinded body>:not(.blind){visibility:hidden!important}
+.blind{position:fixed;inset:0;z-index:999;overflow:hidden;background:#050202;outline:0;cursor:none;user-select:none;-webkit-user-select:none;touch-action:none}
+.b-scene,.b-stage,.b-cracks,.b-bars,.b-red,.b-blood{position:absolute;inset:0}
+.b-shard{position:absolute;inset:0;background:var(--ink)}
+.b-shard *{animation:none!important;transition:none!important}
+.b-bars i{position:absolute;left:0;right:0;opacity:0;background:linear-gradient(90deg,#ff2a12 0 8%,transparent 8% 31%,#19e3ff 31% 34%,#0a0202 34% 71%,#f4f1ec 71% 73%,transparent 73%)}
+.b-hit .b-bars i{animation:b-bar 1.5s steps(1)}
+.b-hit .b-bars i:nth-child(2n){animation-direction:reverse}
+.b-hit .b-bars i:nth-child(3n){background:#0a0202}
+@keyframes b-bar{0%{opacity:.9;transform:none}9%{transform:translateX(-32%)}17%{opacity:.75;transform:translateX(18%)}33%{opacity:0}45%{opacity:.9;transform:translateX(44%) scaleY(2)}55%{transform:translateX(-20%)}66%,100%{opacity:0}}
+.b-red{background:radial-gradient(70% 80% at 76% 45%,rgba(168,10,8,.62),rgba(84,2,3,.8) 60%,rgba(34,0,1,.92));opacity:0;transition:opacity .5s}
+.b-eye .b-red{opacity:1}
+.b-blood{width:100%;height:100%;opacity:0;filter:blur(1.5px)}
+.b-eye .b-blood{opacity:1}
+.b-eye .b-stage{filter:blur(3px)}
+.b-after .b-stage{filter:blur(11px)}
+.b-after .b-cracks{filter:blur(2.5px);opacity:.75}
+.b-after .b-blood{filter:blur(4px)}
+/* 左眼：黑幕從左邊壓過來，邊緣像視野缺了一塊，不是一條直線 */
+.b-dark{position:absolute;top:-6%;bottom:-6%;left:0;width:54%;background:#000;transform:translateX(-104%);-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
+.b-eye .b-dark{transform:none;transition:transform .09s linear}
+.b-line{position:absolute;left:0;top:0;width:47%;height:100%;display:grid;place-items:center;margin:0;font:900 min(3.3vw,2.6em)/1.5 var(--ming);letter-spacing:.06em;white-space:nowrap;color:var(--paper);opacity:0}
+.b-say .b-line{opacity:1;transition:opacity 1.6s}
+@media (orientation:portrait){.b-line{writing-mode:vertical-rl;font-size:min(6.2vh,8vw,2.6em)}}
+.b-calm *{transition:none!important}
