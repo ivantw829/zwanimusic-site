@@ -1,11 +1,13 @@
-/* 彩蛋：開啟網站時有一定機率（data/site.js 的 crack.chance）抽中，抽中後訪客第一次點擊會「把螢幕點碎」。
+/* 彩蛋：開啟網站時有一定機率（data/site.js 的 crack.chance）抽中，同一個瀏覽器碎過一次之後七天內不再抽（和官網的碎裂彩蛋一起算）。抽中後訪客第一次點擊會「把螢幕點碎」。
    幾秒後自動恢復，也可以再點一下提早恢復。裂痕只是蓋在最上面的一層畫，不會擋住任何按鈕和連結。
    想直接看效果：網址最後加上 #crack，再點一下畫面。 */
 (function () {
   'use strict';
   var CFG = (window.SITE && SITE.crack) || {}, HOLD = CFG.holdMs || 10000, box = null, t0 = 0, timers = [];
   var forced = function () { return location.hash === '#crack'; };
-  var armed = Math.random() < (CFG.chance || 0) || forced();
+  var REST = 7 * 864e5;
+  function rested() { try { return Date.now() - (+localStorage.getItem('dye-crack') || 0) > REST; } catch (e) { return true; } }
+  var armed = Math.random() < (CFG.chance || 0) && rested() || forced();
   addEventListener('hashchange', function () { if (forced()) armed = true; });
   window.Crack = { armed: function () { return armed; }, off: function () { armed = false; heal(); }, build: build };
 
@@ -138,6 +140,6 @@
     var t = e.target.closest ? e.target : document.body;
     /* 正在讀投稿、看頁尾求助資訊、要離開網站或調音效時，不要嚇人 */
     if (t.closest('.pool,.foot,.fx-controls,a[target=_blank],#erase,dialog')) return;
-    armed = false; smash(e.clientX, e.clientY);
+    armed = false; if (!forced()) try { localStorage.setItem('dye-crack', Date.now()); } catch (x) {} smash(e.clientX, e.clientY);
   }, true);
 })();
