@@ -342,7 +342,6 @@ main section { position: relative; }
 .album-hero .lead { background: rgba(3, 3, 3, .72); box-shadow: 0 0 1em .75em rgba(3, 3, 3, .72); }
 .album-hero .meta { width: fit-content; background: rgba(3, 3, 3, .72); box-shadow: 0 0 .75em .5em rgba(3, 3, 3, .72); }
 .tracks, .mvs, .finish { padding: 3em 0; }
-.tracks .lead { width: fit-content; background: rgba(3, 3, 3, .72); box-shadow: 0 0 1em .75em rgba(3, 3, 3, .72); }
 /* 每首歌是一格染缸：底下的墨越高，歌越長（--len）；滑過去墨會漲滿 */
 .tracklist { counter-reset: track; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .375em; margin-top: 2em; }
 .tracklist > li { position: relative; isolation: isolate; overflow: clip; counter-increment: track; display: flex; flex-direction: column; align-items: center; min-height: 25em; padding: .75em .25em .625em; background: rgba(5, 4, 3, .88); }
