@@ -7,7 +7,7 @@
   var forced = function () { return location.hash === '#crack'; };
   var armed = Math.random() < (CFG.chance || 0) || forced();
   addEventListener('hashchange', function () { if (forced()) armed = true; });
-  window.Crack = { armed: function () { return armed; } };
+  window.Crack = { armed: function () { return armed; }, off: function () { armed = false; heal(); }, build: build };
 
   function R(a, b) { return a + Math.random() * (b - a); }
 
@@ -137,7 +137,7 @@
     if (!armed || document.documentElement.classList.contains('loading') || !e.isTrusted || (!e.clientX && !e.clientY)) return;
     var t = e.target.closest ? e.target : document.body;
     /* 正在讀投稿、看頁尾求助資訊、要離開網站或調音效時，不要嚇人 */
-    if (t.closest('.pool,.foot,.fx-controls,a[target=_blank]')) return;
+    if (t.closest('.pool,.foot,.fx-controls,a[target=_blank],#erase,dialog')) return;
     armed = false; smash(e.clientX, e.clientY);
   }, true);
 })();

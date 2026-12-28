@@ -134,10 +134,12 @@
       }
       drops.instanceMatrix.needsUpdate = true; gl.render(scene, cam);
     }
+    var sharp = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.5 : 2);
     return {
+      soften: function () { if (sharp > .8) { sharp = Math.max(.75, sharp * .75); this.size(); } }, // 跑不動就先降解析度，不要掉格
       size: function () {
         var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
-        gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl.setSize(w, h, false); cam.aspect = w / h;
+        gl.setPixelRatio(sharp); gl.setSize(w, h, false); cam.aspect = w / h;
         cam.position.set(0, 3.1, w / h > 1 ? 9.2 : 9.2 / Math.max(.62, w / h)); cam.lookAt(0, .62, 0);
         if (matchMedia('(min-width: 62em)').matches) cam.setViewOffset(w, h, -w * .2, 0, w, h); else cam.clearViewOffset(); // 寬螢幕把盒子放在右側，左邊留給文字
         cam.updateProjectionMatrix(); draw();
@@ -162,7 +164,7 @@
   }
 
   Dye.page('.case', function (box) {
-    var view = box.view, raf = 0, last = 0, seen = true, ran = false;
+    var view = box.view, raf = 0, last = 0, late = 0, seen = true, ran = false;
     if (!view) {
       try { view = box.view = build(box); } catch (e) { box.querySelectorAll('canvas').forEach(function (c) { c.remove(); }); return; } // 沒有 WebGL
       box.classList.add('live');
@@ -189,7 +191,7 @@
       e.preventDefault(); if (!Dye.moving()) view.drag(d[0] * .3, d[1] * .3); else if (!e.repeat) view.push(d[0] * 5, d[1] * 5);
     }
     box.addEventListener('pointerdown', down); box.addEventListener('pointermove', drag); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); box.addEventListener('click', click); box.addEventListener('keydown', key);
-    function loop(now) { raf = requestAnimationFrame(loop); var dt = Math.min(.04, (now - last) / 1000); last = now; if (seen) view.move(dt); else Dye.hum('wind', 0); }
+    function loop(now) { raf = requestAnimationFrame(loop); var gap = now - last, dt = Math.min(.04, gap / 1000); last = now; if (seen && gap > 28 && gap < 250) { if (++late > 15) { late = 0; view.soften(); } } else if (late) late--; if (seen) view.move(dt); else Dye.hum('wind', 0); }
     function go() { Dye.hum('wind', 0); cancelAnimationFrame(raf); if (Dye.moving()) { if (!ran) { ran = true; view.drop(); } last = performance.now(); raf = requestAnimationFrame(loop); } else view.still(); }
     function point(e) { view.point(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5); }
     var ro = new ResizeObserver(view.size); ro.observe(box);

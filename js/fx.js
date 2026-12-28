@@ -494,10 +494,13 @@
   /* ---------- 開關 ---------- */
   var box = document.createElement('div');
   box.className = 'fx-controls';
-  function toggle(label, get, set) {
+  var SPEAKER = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="fill" d="M2.8 9h4.400l5.600-4.700v15.4L7.200 15H2.800z"/><path class="yes" d="M15.800 9a4.300 4.300 0 0 1 0 6M18.600 6.200a8.200 8.200 0 0 1 0 11.6"/><path class="no" d="m16.200 9.400 5.200 5.200M21.400 9.400l-5.200 5.200"/></svg>';
+  var EYE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g class="yes"><path d="M1.800 13C4.800 8.400 8.300 6.600 12 6.600s7.200 1.800 10.200 6.400c-3 4.200-6.500 5.900-10.200 5.900S4.800 17.200 1.800 13zM5.600 7.300 4.200 5M12 4.700V2.200M18.400 7.300 19.800 5"/><circle class="fill" cx="12" cy="12.700" r="3.300"/></g><path class="no" d="M1.800 10.500c3 4.200 6.500 5.900 10.200 5.900s7.200-1.700 10.200-5.900M5 13.900l-1.900 2.500M9.400 16l-.8 3M14.600 16l.8 3M19 13.900l1.900 2.500"/></svg>';
+  function toggle(label, icon, get, set) {
     var b = document.createElement('button');
-    b.type = 'button';
-    function show() { b.textContent = label + '：' + (get() ? '開' : '關'); b.dataset.on = get(); }
+    var text = document.createElement('span');
+    b.type = 'button'; b.innerHTML = icon; b.appendChild(text);
+    function show() { text.textContent = label + '：' + (get() ? '開' : '關'); b.dataset.on = get(); }
     b.addEventListener('click', function (event) {
       set(!get()); show();
       if (get()) { play('intro'); var p = at(event, b); burst(p[0], p[1], .7); }
@@ -505,8 +508,8 @@
     show(); box.appendChild(b);
     return function (v) { if (v !== get()) { set(v); show(); } };
   }
-  var setSound = toggle('音效', function () { return sound; }, function (v) { sound = v; save('dye-sound', v); if (!v && ctx) ctx.suspend(); });
-  var setMotion = toggle('動畫', function () { return motion; }, function (v) { motion = v; save('dye-motion', v); root.classList.toggle('motion', v); root.classList.remove('intro'); measure(); document.dispatchEvent(new Event('dye-motion')); });
+  var setSound = toggle('音效', SPEAKER, function () { return sound; }, function (v) { sound = v; save('dye-sound', v); if (!v && ctx) ctx.suspend(); });
+  var setMotion = toggle('動畫', EYE, function () { return motion; }, function (v) { motion = v; save('dye-motion', v); root.classList.toggle('motion', v); root.classList.remove('intro'); measure(); document.dispatchEvent(new Event('dye-motion')); });
   /* 在另一個分頁或精神疾病專題改了開關，按上一頁回來時也要跟著變 */
   function sync() {
     var s, m;

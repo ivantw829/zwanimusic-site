@@ -137,9 +137,13 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 40; pointer-event
 .motion .site-header nav a::after { transition: transform .35s var(--flow); }
 .bare::before { display: none; }
 .fx-controls { display: flex; gap: .25em; }
-.fx-controls button { min-height: 2.75em; padding: .25em .75em; border: 0; background: none; color: var(--soft); font: inherit; font-size: .875em; cursor: pointer; }
-.fx-controls button::before { content: ""; display: inline-block; width: .625em; height: .625em; margin-right: .5em; border-radius: 50%; border: .125em solid currentColor; }
-.fx-controls button[data-on="true"]::before { background: var(--mark); border-color: var(--mark); box-shadow: 0 0 .75em var(--mark); }
+.fx-controls button { min-height: 2.75em; display: inline-flex; align-items: center; gap: .375em; padding: .25em .75em; border: 0; background: none; color: var(--soft); font: inherit; font-size: .875em; white-space: nowrap; cursor: pointer; }
+/* 喇叭和眼睛。開著：上色、有聲波或睜眼；關掉：打叉或閉眼。不只靠顏色分辨 */
+.fx-controls svg { flex: none; width: 1.5em; height: 1.5em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.fx-controls [data-on="true"] .fill { fill: var(--mark); stroke: var(--mark); }
+.fx-controls [data-on="true"] .no, .fx-controls [data-on="false"] .yes { display: none; }
+.motion .fx-controls [data-on="true"] .yes { transform-origin: 50% 55%; animation: wake .4s var(--flow); }
+@keyframes wake { from { transform: scaleY(.08); } }
 .fx-controls button:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .3em; }
 
 /* 背景素材：前後景各走各的速度，由 js/fx.js 推動 */
@@ -486,6 +490,7 @@ label, legend { font-weight: 700; color: var(--paper); }
 input[type="text"], input[type="email"], textarea { width: 100%; padding: .625em .875em; border: 1px solid #a99c8b; border-radius: .25em; background: #15100d; color: var(--paper); font: inherit; }
 input[type="text"]:focus, input[type="email"]:focus, textarea:focus { border-color: var(--accent); }
 textarea { resize: vertical; }
+textarea::placeholder { color: #b8ab9b; opacity: 1; }
 [aria-invalid="true"] { border: .1875em solid #ff9d7a !important; }
 .error:empty, .status:empty { display: none; }
 .error, .error-summary { color: #ffb59b; font-weight: 700; }
@@ -882,3 +887,4 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
   .motion .listen-card:active, .motion .frames a:active, .motion .ticket:active, .motion .gate:active { scale: .98; }
 }
 @media (hover: none) and (max-width: 39.99em) { .tracklist > li:not(:has(:focus-visible))::after { width: var(--len); } }
+@media (max-width: 23em) { .site-header:not(.bare) .fx-controls { gap: 0; } .site-header:not(.bare) .fx-controls button { padding-inline: .3em; } }
