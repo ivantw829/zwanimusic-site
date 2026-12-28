@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音樂｜大染缸 ZWaniMusic</title>
+<meta name="description" content="大染缸的音樂：收聽平台、音樂影片播放清單與專輯《浸墨 Inked》。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070504">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="大染缸 ZWaniMusic">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="音樂｜大染缸 ZWaniMusic">
+<meta property="og:description" content="大染缸的音樂：收聽平台、音樂影片播放清單與專輯《浸墨 Inked》。">
+<!-- 網站有正式網址後，把 og:image 改成完整網址，例如 https://你的網域/images/v_ink.webp -->
+<meta property="og:image" content="images/v_ink.webp">
+<link rel="icon" href="images/icon.png" type="image/png">
+<link rel="preload" href="fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>
+(function (d) { // 先決定要不要動，畫面才不會閃
+  var m = null, seen = true;
+  try { m = localStorage.getItem('dye-motion'); seen = sessionStorage.getItem('dye-seen'); sessionStorage.setItem('dye-seen', '1'); } catch (e) {}
+  if (m ? m === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+  try { if (sessionStorage.getItem('dye-cut')) { if (d.classList.contains('motion')) d.classList.add('arriving'); else sessionStorage.removeItem('dye-cut'); } } catch (e) {}
+  if (!seen && d.classList.contains('motion')) d.classList.add('intro');
+})(document.documentElement);
+</script>
+<script src="js/fx.js" defer blocking="render"></script>
+<script src="js/sfx-data.js" defer></script>
+<script src="js/playlist.js" defer></script>
+<script src="js/videos.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="index.html" data-cut="大染缸"><img src="images/logo-mark-sm.webp" alt="大染缸主頁" width="240" height="152"></a>
+    <nav aria-label="主選單">
+      <ul>
+        <li><a href="about.html">關於</a></li>
+        <li><a href="videos.html">影片</a></li>
+        <li><a href="music.html" aria-current="page">音樂</a></li>
+        <li><a href="community.html">社群</a></li>
+        <li><a href="contact.html">合作</a></li>
+        <li><a href="sitemap.html">網站導覽</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="reels music">
+    <div class="art" aria-hidden="true">
+      <img class="a-glitch g6" src="images/fx/glitch.webp" srcset="images/fx/glitch-sm.webp 900w, images/fx/glitch.webp 1600w" sizes="(max-width: 40em) 450px, 1600px" alt="" data-z="0.3" data-depth="6" loading="lazy">
+      <img class="a-hand h5" src="images/fx/hand.webp" srcset="images/fx/hand-sm.webp 480w, images/fx/hand.webp 900w" sizes="(max-width: 40em) 240px, 900px" alt="" data-z="-0.1" data-depth="16" loading="lazy">
+      <img class="a-splat p5" src="images/fx/splat1.webp" srcset="images/fx/splat1-sm.webp 520w, images/fx/splat1.webp 900w" sizes="(max-width: 40em) 260px, 900px" alt="" data-z="0.14" data-depth="10" loading="lazy">
+      <img class="a-chain n4" src="images/fx/chain.webp" alt="" data-z="0.1" data-depth="14" loading="lazy">
+    </div>
+    <div class="wrap page-head">
+      <h1>音樂</h1>
+      <p class="lead">選一個平台，直接開始聽。</p>
+      <ul class="listen">
+          <li><a class="listen-card l-spotify" href="https://open.spotify.com/artist/1S51NgN9Lu82ypF9HAte4Q" target="_blank" rel="noopener" title="另開新視窗"><svg class="ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg><span class="listen-text"><b lang="en">Spotify</b><span>聽全部作品</span></span><svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
+          <li><a class="listen-card l-applemusic" href="https://music.apple.com/us/album/%E6%B5%B8%E5%A2%A8-deluxe-version/1846599730" target="_blank" rel="noopener" title="另開新視窗"><svg class="ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z"/></svg><span class="listen-text"><b lang="en">Apple Music</b><span>聽《浸墨》專輯</span></span><svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
+          <li><a class="listen-card l-youtube" href="https://www.youtube.com/playlist?list=PLnNMgJdmSDLznXOv7UnCwnz2s6Re9OZc_" target="_blank" rel="noopener" title="另開新視窗"><svg class="ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><span class="listen-text"><b lang="en">YouTube</b><span>聽《浸墨》專輯</span></span><svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
+        </ul>
+    </div>
+    <section class="reel" data-list="PLnNMgJdmSDLzEQcw61lvMB8pn5aivDY76" aria-labelledby="mv">
+      <div class="wrap reel-head">
+        <h2 id="mv">音樂播放清單</h2>
+        
+        <a class="button button-line" href="https://www.youtube.com/playlist?list=PLnNMgJdmSDLzEQcw61lvMB8pn5aivDY76" target="_blank" rel="noopener" title="另開新視窗"><span class="sr">音樂播放清單：</span>給我去看播放清單<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a>
+      </div>
+      <div class="film"><ul class="reel-track">
+          <li><a class="video" href="https://www.youtube.com/watch?v=j29n7mkZNT8" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/v_zigao.webp" alt="" width="800" height="450" loading="lazy">
+            <span class="video-title">大染缸 -《自白書》| <span lang="en">Official Music Video</span><svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 2 分 57 秒</span><span aria-hidden="true">2:57</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=ytEeRSvXFnQ" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/v_zhenghe.webp" alt="" width="800" height="450" loading="lazy">
+            <span class="video-title">大染缸 -《整合/荏苒》| <span lang="en">Official Music Video</span><svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 4 分 19 秒</span><span aria-hidden="true">4:19</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=d2RK269aEuI" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/d2RK269aEuI.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">大染缸【檸檬之戀 <span lang="en">Lemon's Love</span>】<span lang="en">Official MV</span><svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 2 分 33 秒</span><span aria-hidden="true">2:33</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=bdpSEexZfzo" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/bdpSEexZfzo.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title"><span role="img" aria-label="沙漏" title="沙漏">⌛</span><span role="img" aria-label="橘色愛心" title="橘色愛心">🧡</span>「荏苒」| ft. 大染缸 | 同人手書<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 2 分 44 秒</span><span aria-hidden="true">2:44</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=nvVScEyaeJ4" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/nvVScEyaeJ4.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title"><span role="img" aria-label="橘色愛心" title="橘色愛心">🧡</span>《耳濡目染》｜ft. 大染缸｜同人MV <span role="img" aria-label="耳機" title="耳機">🎧</span><svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 3 分 23 秒</span><span aria-hidden="true">3:23</span></span>
+          </a></li>
+      </ul></div>
+    </section>
+    <div class="wrap gates">
+      <h2>專輯</h2>
+      <a class="gate gate-ink" href="inked.html" data-cut="浸墨">
+        <img src="images/cover_square.webp" alt="" width="900" height="900" loading="lazy">
+        <span class="gate-text"><b>浸墨 <span lang="en">Inked</span></b><span>2025 年專輯，共 12 首，每首都能試聽</span><span class="gate-go">進入專輯</span></span>
+      </a>
+      <a class="gate gate-void" href="unknown.html" data-cut="???">
+        <i class="void-map" aria-hidden="true"></i>
+        <span class="sr">尚未公開：</span><b>???</b>
+      </a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="footer-name">大染缸 <span lang="en">ZWaniMusic</span></p>
+    <p>製作動畫＆音樂的工作室</p>
+    <p>合作信箱：<a href="mailto:darangang.work@gmail.com" title="寄信到合作信箱">darangang.work@gmail.com</a></p>
+    <ul>
+      <li><a href="sitemap.html">網站導覽</a></li>
+      <li><a href="accessibility.html">無障礙聲明</a></li>
+      <li><a href="#top">回到頁首</a></li>
+    </ul>
+    <!-- 取得無障礙標章後，把核發的標章圖片與連結放在這裡。未核發前不可放標章圖案。 -->
+    <p>© 2026 大染缸 <span lang="en">ZWaniMusic</span></p>
+    <div class="powered">
+      <p lang="en">Powered by</p>
+      <a href="https://asdtw.org" target="_blank" rel="noopener" title="另開新視窗"><img src="images/powered-by-asdtw.png" alt="福爾摩沙自閉大公社" width="1600" height="400" loading="lazy"></a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

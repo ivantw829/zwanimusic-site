@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>網站導覽｜大染缸 ZWaniMusic</title>
+<meta name="description" content="大染缸 ZWaniMusic 網站的全部頁面。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070504">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="大染缸 ZWaniMusic">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="網站導覽｜大染缸 ZWaniMusic">
+<meta property="og:description" content="大染缸 ZWaniMusic 網站的全部頁面。">
+<!-- 網站有正式網址後，把 og:image 改成完整網址，例如 https://你的網域/images/v_ink.webp -->
+<meta property="og:image" content="images/v_ink.webp">
+<link rel="icon" href="images/icon.png" type="image/png">
+<link rel="preload" href="fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>
+(function (d) { // 先決定要不要動，畫面才不會閃
+  var m = null, seen = true;
+  try { m = localStorage.getItem('dye-motion'); seen = sessionStorage.getItem('dye-seen'); sessionStorage.setItem('dye-seen', '1'); } catch (e) {}
+  if (m ? m === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+  try { if (sessionStorage.getItem('dye-cut')) { if (d.classList.contains('motion')) d.classList.add('arriving'); else sessionStorage.removeItem('dye-cut'); } } catch (e) {}
+  if (!seen && d.classList.contains('motion')) d.classList.add('intro');
+})(document.documentElement);
+</script>
+<script src="js/fx.js" defer blocking="render"></script>
+<script src="js/sfx-data.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="index.html" data-cut="大染缸"><img src="images/logo-mark-sm.webp" alt="大染缸主頁" width="240" height="152"></a>
+    <nav aria-label="主選單">
+      <ul>
+        <li><a href="about.html">關於</a></li>
+        <li><a href="videos.html">影片</a></li>
+        <li><a href="music.html">音樂</a></li>
+        <li><a href="community.html">社群</a></li>
+        <li><a href="contact.html">合作</a></li>
+        <li><a href="sitemap.html" aria-current="page">網站導覽</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+    <div class="art page-art" aria-hidden="true">
+      <img class="a-splat p1" src="images/fx/splat1.webp" srcset="images/fx/splat1-sm.webp 520w, images/fx/splat1.webp 900w" sizes="(max-width: 40em) 260px, 900px" alt="" data-z="0.14" data-depth="10" loading="lazy">
+      <img class="a-chain n1" src="images/fx/chain.webp" alt="" data-z="0.12" data-depth="14" loading="lazy">
+    </div>
+  <div class="wrap plain">
+    <h1>網站導覽</h1>
+    <p>這個網站共有十個頁面。每一頁最前面都有「跳到主要內容」連結，用鍵盤的 <kbd>Tab</kbd> 鍵就能走到。</p>
+    <ul>
+      <li><a href="index.html">主頁</a></li>
+      <li><a href="about.html">關於</a></li>
+      <li><a href="videos.html">影片</a>
+        <ul>
+          <li><a href="videos.html#s1">幹話系列</a></li>
+          <li><a href="videos.html#s2">輕鬆系列</a></li>
+          <li><a href="videos.html#s3">二次元圈系列</a></li>
+        </ul>
+      </li>
+      <li><a href="music.html">音樂</a>
+        <ul>
+          <li><a href="music.html#mv">音樂播放清單</a></li>
+          <li><a href="inked.html">《浸墨》專輯</a>
+            <ul>
+              <li><a href="inked.html#tracks">12 首曲目與試聽</a></li>
+              <li><a href="inked.html#mvs-title">專屬 MV</a></li>
+            </ul>
+          </li>
+          <li><a href="unknown.html"><span class="sr">尚未公開：</span>???</a></li>
+        </ul>
+      </li>
+      <li><a href="community.html">社群</a>
+        <ul>
+          <li><a href="community.html#members-title">頻道會員</a></li>
+        </ul>
+      </li>
+      <li><a href="contact.html">合作</a></li>
+      <li><a href="sitemap.html" aria-current="page">網站導覽</a></li>
+      <li><a href="accessibility.html">無障礙聲明</a></li>
+    </ul>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="footer-name">大染缸 <span lang="en">ZWaniMusic</span></p>
+    <p>製作動畫＆音樂的工作室</p>
+    <p>合作信箱：<a href="mailto:darangang.work@gmail.com" title="寄信到合作信箱">darangang.work@gmail.com</a></p>
+    <ul>
+      <li><a href="sitemap.html" aria-current="page">網站導覽</a></li>
+      <li><a href="accessibility.html">無障礙聲明</a></li>
+      <li><a href="#top">回到頁首</a></li>
+    </ul>
+    <!-- 取得無障礙標章後，把核發的標章圖片與連結放在這裡。未核發前不可放標章圖案。 -->
+    <p>© 2026 大染缸 <span lang="en">ZWaniMusic</span></p>
+    <div class="powered">
+      <p lang="en">Powered by</p>
+      <a href="https://asdtw.org" target="_blank" rel="noopener" title="另開新視窗"><img src="images/powered-by-asdtw.png" alt="福爾摩沙自閉大公社" width="1600" height="400" loading="lazy"></a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

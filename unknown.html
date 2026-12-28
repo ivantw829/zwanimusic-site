@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="void">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>???｜大染缸 ZWaniMusic</title>
+<meta name="description" content="???">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070504">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="大染缸 ZWaniMusic">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="???｜大染缸 ZWaniMusic">
+<meta property="og:description" content="???">
+<link rel="icon" href="images/icon.png" type="image/png">
+<link rel="preload" href="fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>
+(function (d) { // 先決定要不要動，畫面才不會閃
+  var m = null, seen = true;
+  try { m = localStorage.getItem('dye-motion'); seen = sessionStorage.getItem('dye-seen'); sessionStorage.setItem('dye-seen', '1'); } catch (e) {}
+  if (m ? m === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+  try { if (sessionStorage.getItem('dye-cut')) { if (d.classList.contains('motion')) d.classList.add('arriving'); else sessionStorage.removeItem('dye-cut'); } } catch (e) {}
+  if (!seen && d.classList.contains('motion')) d.classList.add('intro');
+})(document.documentElement);
+</script>
+<script src="js/fx.js" defer blocking="render"></script>
+<script src="js/sfx-data.js" defer></script>
+<script src="js/three.js" defer></script>
+<script src="js/planet-data.js" defer></script>
+<script src="js/planet.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到主要內容</a>
+
+<header class="site-header bare">
+  <div class="wrap">
+    <a class="button back" href="index.html" data-cut="大染缸">返回主頁</a>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="void" aria-labelledby="void-title">
+    <div class="orbit" role="img" aria-label="一顆緩慢自轉的星球，表面布滿黑白的城市地圖，旁邊有一顆月球和發著藍白光的太陽"><img class="orbit-still" src="images/planet-still.webp" alt="" width="1600" height="900"></div>
+    <h1 id="void-title">???</h1>
+  </section>
+</main>
+
+<footer class="site-footer" hidden></footer>
+</body>
+</html>

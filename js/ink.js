@@ -1,0 +1,156 @@
+// 浸墨頁：緩慢暈開的墨水背景，和掉進墨裡的光碟盒。
+// 關掉動畫時兩者都停在一格。裝置不支援 WebGL 時顯示 images/ink-still.webp、images/inked-still.webp。
+(function () {
+  'use strict';
+  var T = window.THREE;
+
+  /* ---------- 墨水背景：每秒只畫 6 格，流動非常慢 ---------- */
+  var FPS = 6, SPEED = .016;
+  function bleed(canvas) {
+    var g = canvas.getContext('webgl', { alpha: false, antialias: false }); if (!g) return null;
+    var p = g.createProgram();
+    [[g.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],
+     [g.FRAGMENT_SHADER, 'precision highp float;uniform vec2 size;uniform float t;' +
+      'float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}' +
+      'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}' +
+      'float f(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*n(p);p=mat2(1.62,1.18,-1.18,1.62)*p+7.3;a*=.5;}return s;}' +
+      'void main(){vec2 u=gl_FragCoord.xy/size.y*1.7;vec2 q=vec2(f(u+t),f(u+vec2(5.2,1.3)-t*.8));vec2 r=vec2(f(u+3.2*q+vec2(1.7,9.2)+t*1.4),f(u+3.2*q+vec2(8.3,2.8)-t));float v=f(u+3.4*r);' +
+      // 暈染：濃淡層次加上一圈圈乾掉的墨邊
+      'float ink=smoothstep(.28,.74,v);float e=fract(v*7.);float rim=smoothstep(.0,.06,e)*(1.-smoothstep(.06,.42,e));' +
+      'vec3 c=mix(vec3(.008,.008,.009),vec3(.13,.125,.125),ink*ink);c+=vec3(.075,.07,.068)*rim*ink;' +
+      'float dye=smoothstep(.5,.78,r.x)*smoothstep(.36,.62,v);c=mix(c,vec3(.36,.115,.02),dye*.62);c+=vec3(.2,.07,.01)*rim*dye;' +
+      'c*=.62+.38*smoothstep(1.25,.2,length(gl_FragCoord.xy/size-.5)*1.5);c+=(h(gl_FragCoord.xy+floor(t*400.))-.5)*.022;gl_FragColor=vec4(c,1.);}']
+    ].forEach(function (s) { var o = g.createShader(s[0]); g.shaderSource(o, s[1]); g.compileShader(o); g.attachShader(p, o); });
+    g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) return null;
+    g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    g.enableVertexAttribArray(0); g.bindAttribLocation(p, 0, 'a'); g.vertexAttribPointer(g.getAttribLocation(p, 'a'), 2, g.FLOAT, false, 0, 0);
+    var us = g.getUniformLocation(p, 'size'), ut = g.getUniformLocation(p, 't'), t = 3.1;
+    return {
+      size: function () { var k = Math.min(1, 760 / innerWidth); canvas.width = Math.round(innerWidth * k); canvas.height = Math.round(innerHeight * k); g.viewport(0, 0, canvas.width, canvas.height); this.draw(0); },
+      draw: function (dt) { t += dt * SPEED; g.uniform2f(us, canvas.width, canvas.height); g.uniform1f(ut, t); g.drawArrays(g.TRIANGLES, 0, 3); }
+    };
+  }
+  Dye.page('.ink-bg', function (canvas) {
+    var view = canvas.view = canvas.view || bleed(canvas), timer = 0;
+    if (!view) return;
+    function go() { clearInterval(timer); if (Dye.moving()) timer = setInterval(function () { if (!document.hidden) view.draw(1 / FPS); }, 1000 / FPS); }
+    function size() { view.size(); }
+    size(); go(); addEventListener('resize', size); document.addEventListener('dye-motion', go);
+    return function () { clearInterval(timer); removeEventListener('resize', size); document.removeEventListener('dye-motion', go); };
+  });
+
+  /* ---------- 光碟盒 ---------- */
+  var FALL = 1.05; // 幾秒後碰到墨面
+  function canvasTexture(w, h, paint) { var c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  function build(box) {
+    var gl = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; box.appendChild(gl.domElement);
+    var scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 60);
+
+    /* 攝影棚反光：兩條白燈、一片橘光 */
+    var studio = new T.Scene(); studio.background = new T.Color(0x040303);
+    [[-6, 4, 5, 1.2, 9, 14, 0xffffff], [6.5, 3, 3, .5, 9, 11, 0xffffff], [0, 9, 0, 12, 1, 9, 0xfff1df], [3, -2, -8, 14, 4, 5, 0xff7a24], [-7, -3, -3, 5, 2, 5, 0xff5a10], [1.5, 5, 9, 4, .4, 9, 0xffffff]].forEach(function (b) {
+      var m = new T.Mesh(new T.BoxGeometry(b[3], b[4], .5), new T.MeshBasicMaterial({ color: new T.Color(b[6]).multiplyScalar(b[5]) })); m.position.set(b[0], b[1], b[2]); m.lookAt(0, 0, 0); studio.add(m);
+    });
+    var pm = new T.PMREMGenerator(gl); scene.environment = pm.fromScene(studio, .02).texture; pm.dispose();
+    var key = new T.DirectionalLight(0xffffff, 2.2); key.position.set(-3, 5, 6); scene.add(key);
+    var warm = new T.PointLight(0xff6a1a, 26, 12); warm.position.set(1.5, .4, 2.6); scene.add(warm);
+
+    /* 盒子：厚壓克力外框、內托、光碟、背卡 */
+    var cd = new T.Group(); scene.add(cd);
+    function glass(o) { return new T.MeshPhysicalMaterial({ color: 0x1a1816, transparent: true, opacity: o, roughness: .04, metalness: 0, clearcoat: 1, clearcoatRoughness: .02, ior: 1.9, envMapIntensity: 5, side: T.DoubleSide, depthWrite: false }); }
+    function part(w, h, d, x, y, z, m, order) { var b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.renderOrder = order || 3; cd.add(b); return b; }
+    var W = 2.86, H = 2.62, D = .42, bar = glass(.42), thin = glass(.13), rim = new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .8 });
+    function edges(mesh) { var l = new T.LineSegments(new T.EdgesGeometry(mesh.geometry), rim); l.renderOrder = 5; mesh.add(l); }
+    [[W, .13, D, 0, H / 2 - .065], [W, .13, D, 0, -H / 2 + .065], [.13, H - .26, D, -W / 2 + .065, 0], [.13, H - .26, D, W / 2 - .065, 0]].forEach(function (b) { edges(part(b[0], b[1], b[2], b[3], b[4], 0, bar, 3)); });
+    edges(part(W, H, .035, 0, 0, D / 2, thin, 4)); edges(part(W, H, .035, 0, 0, -D / 2, thin, 2));
+    edges(part(.2, H - .3, .2, -W / 2 + .25, 0, .02, bar, 3)); // 轉軸
+    [-.95, .95].forEach(function (y) { edges(part(.3, .16, .26, -W / 2 + .2, y, .04, bar, 3)); });
+    for (var i = 0; i < 26; i++) part(.018, .07, .02, -W / 2 + .5 + i * .085, H / 2 - .19, .12, bar, 3); // 內側的齒
+    var card = new T.Mesh(new T.PlaneGeometry(W - .3, H - .3), new T.MeshStandardMaterial({ roughness: .7, map: canvasTexture(1024, 930, function (g, w, h) {
+      g.fillStyle = '#0b0908'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(233,220,196,.32)'; g.lineWidth = 2;
+      for (var x = -h; x < w; x += 26) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + h, 0); g.stroke(); }
+      g.fillStyle = '#0b0908'; g.fillRect(0, h - 92, w, 92); g.fillStyle = '#f0702a'; g.fillRect(0, h - 96, w, 5);
+    }) })); card.position.z = -.12; cd.add(card);
+    /* 光碟面印著專輯封面 */
+    var face = new T.MeshPhysicalMaterial({ roughness: .22, metalness: .18, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .55, color: 0xffffff });
+    var disc = new T.Group(); disc.position.set(.1, .02, .05); cd.add(disc);
+    var plate = new T.Mesh(new T.RingGeometry(.2, 1.13, 96, 1), face); disc.add(plate);
+    var silver = new T.MeshStandardMaterial({ color: 0xd9d4cc, metalness: 1, roughness: .16 });
+    var lip = new T.Mesh(new T.RingGeometry(1.13, 1.17, 96), silver); disc.add(lip);
+    var hub = new T.Mesh(new T.CylinderGeometry(.13, .15, .08, 40), new T.MeshStandardMaterial({ color: 0x15110f, metalness: .4, roughness: .3 })); hub.rotation.x = Math.PI / 2; disc.add(hub);
+    var collar = new T.Mesh(new T.RingGeometry(.15, .2, 64), silver); collar.position.z = .004; disc.add(collar);
+    var shine = new T.Mesh(new T.RingGeometry(.2, 1.17, 96), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+      vertexShader: 'varying vec2 p;varying vec3 v;void main(){p=position.xy;v=normalize((inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: 'varying vec2 p;varying vec3 v;void main(){float a=atan(p.y,p.x)-atan(v.y+.9,v.x-.4),r=length(p);float s=pow(abs(cos(a)),26.)+.5*pow(abs(cos(a+1.05)),60.);vec3 c=.5+.5*cos(6.283*(r*1.15+a*.5+vec3(0.,.33,.67)));gl_FragColor=vec4(mix(c,vec3(1.),.25)*s*.62,1.);}' })); shine.position.z = .008; shine.renderOrder = 1; disc.add(shine);
+    var img = new Image(); img.onload = function () { // 封面放進圓裡，頭像剛好落在光碟中央
+      face.map = canvasTexture(1024, 1024, function (g) { g.fillStyle = '#fff5e4'; g.fillRect(0, 0, 1024, 1024); g.drawImage(img, 26, 26, 972, 972); }); face.needsUpdate = true; if (!Dye.moving()) draw();
+    }; img.src = window.DYE_COVER;
+
+    /* 墨面：黑，靠近盒子的地方暈出橘色漣漪 */
+    var t = { value: 99 }, hit = { value: new T.Vector2(0, 0) };
+    var WAVE = 'uniform float t;float wave(vec2 p){float r=length(p),k=max(t-1.05,0.);float w=.018*sin(r*7.-t*1.5)*exp(-r*.42)+.008*sin(p.x*3.1+t*.6)*sin(p.y*2.3-t*.5);if(k>0.){float f=r-k*2.7;w+=.2*exp(-k*.95)*sin(f*5.5)*exp(-f*f*.55);w-=.35*exp(-k*4.)*exp(-r*r*1.4);}return w;}';
+    var pool = new T.Mesh(new T.PlaneGeometry(26, 26, 180, 180), new T.ShaderMaterial({ transparent: true, uniforms: { t: t },
+      vertexShader: WAVE + 'varying vec2 p;varying vec3 w;void main(){p=position.xy;vec3 q=position;q.z+=wave(p);vec4 m=modelMatrix*vec4(q,1.);w=m.xyz;gl_Position=projectionMatrix*viewMatrix*m;}',
+      fragmentShader: WAVE + 'varying vec2 p;varying vec3 w;float h(vec2 q){return fract(sin(dot(q,vec2(12.98,78.23)))*43758.5);}float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}' +
+        'void main(){float e=.03,a=wave(p);vec3 N=normalize(vec3(-(wave(p+vec2(e,0))-a)/e,1.,(wave(p+vec2(0,e))-a)/e));vec3 V=normalize(cameraPosition-w),R=reflect(-V,N);float r=length(p*vec2(1.,1.25));float F=.05+.95*pow(1.-max(dot(N,V),0.),4.);' +
+        'float wob=n(p*1.3+t*.05)*1.1+n(p*3.1-t*.04)*.45,rr=r+wob*.8;float glow=exp(-rr*rr*.17);float ring=smoothstep(.62,.98,sin(rr*4.2-t*.5)*.5+.5);float on=smoothstep(.0,.7,t-1.);' +
+        'vec3 c=vec3(.0025,.0024,.0026);c+=mix(vec3(.2,.022,.002),vec3(1.,.235,.02),ring)*glow*(.08+.62*ring)*on;' +
+        'float key=pow(max(dot(R,normalize(vec3(-.5,.62,-.6))),0.),70.)*1.6+pow(max(dot(R,normalize(vec3(.62,.5,-.6))),0.),160.)*1.5;c+=vec3(1.,.94,.86)*key;c+=vec3(.1,.034,.008)*F*smoothstep(.55,.0,R.y);' +
+        'float A=1.-smoothstep(2.3,5.2,length(p*vec2(.86,1.15))+wob*.7);gl_FragColor=vec4(c,A);\n#include <colorspace_fragment>\n}' }));
+    pool.rotation.x = -Math.PI / 2; pool.renderOrder = 0; scene.add(pool);
+
+    /* 濺起來的墨滴 */
+    var N = 64, drops = new T.InstancedMesh(new T.SphereGeometry(1, 14, 10), new T.MeshPhysicalMaterial({ color: 0x0a0706, roughness: .08, clearcoat: 1, envMapIntensity: 1.6 }), N), seeds = [], o = new T.Object3D();
+    for (i = 0; i < N; i++) { var a = Math.random() * 6.283, s = .7 + Math.random() * 1.7; seeds.push([Math.cos(a) * s, 2.2 + Math.random() * 3.4, Math.sin(a) * s, .025 + Math.pow(Math.random(), 3) * .11, .5 + Math.random() * .5]); }
+    drops.frustumCulled = false; scene.add(drops);
+
+    function mix(a, b, k) { return a + (b - a) * k; }
+    var ex = 0, ey = 0, mx = 0, my = 0, started = 0;
+    function draw() {
+      var T0 = t.value, k = T0 - FALL;
+      if (k < 0) { // 落下
+        var f = T0 / FALL; cd.position.set(mix(.5, 0, f), 6.4 - 6 * f * f, 0); cd.rotation.set(mix(-1.5, .1, f), mix(-1.6, .35, f), mix(1.1, .2, f));
+      } else { // 沉下去再浮上來，之後緩慢漂
+        var d = Math.exp(-1.35 * k), b = Math.sin(T0 * .8) * .05;
+        cd.position.set(Math.sin(T0 * .33) * .05, .74 - d * (.34 * Math.cos(3.6 * k) + 1.75 * Math.sin(3.6 * k)) + b * (1 - d), 0);
+        cd.rotation.set(-.3 + d * .4 * Math.cos(3 * k) + Math.sin(T0 * .62) * .03 + my * .16, .38 - d * .03 * Math.cos(2.6 * k) + Math.sin(T0 * .41) * .06 + mx * .4, .15 + d * .05 * Math.cos(3.3 * k) + Math.sin(T0 * .53) * .025);
+      }
+      disc.rotation.z = Math.sin(T0 * .12) * .14;
+      for (var i = 0; i < N; i++) {
+        var q = seeds[i], y = k < 0 ? -1 : .05 + q[1] * k - 4.9 * k * k;
+        o.position.set(q[0] * (.55 + k), y, q[2] * (.45 + k * .8)); o.scale.setScalar(y < -.05 || k < 0 ? .0001 : q[3]); o.scale.y *= 1.5; o.updateMatrix(); drops.setMatrixAt(i, o.matrix);
+      }
+      drops.instanceMatrix.needsUpdate = true; gl.render(scene, cam);
+    }
+    return {
+      size: function () {
+        var w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+        gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); gl.setSize(w, h, false); cam.aspect = w / h;
+        cam.position.set(0, 3.1, w / h > 1 ? 9.2 : 9.2 / Math.max(.62, w / h)); cam.lookAt(0, .62, 0);
+        if (matchMedia('(min-width: 62em)').matches) cam.setViewOffset(w, h, -w * .2, 0, w, h); else cam.clearViewOffset(); // 寬螢幕把盒子放在右側，左邊留給文字
+        cam.updateProjectionMatrix(); draw();
+      },
+      drop: function () { t.value = 0; }, still: function () { t.value = 99; draw(); },
+      point: function (x, y) { ex = x; ey = y; },
+      move: function (dt) { t.value += dt; mx += (ex - mx) * .05; my += (ey - my) * .05; draw(); }
+    };
+  }
+
+  Dye.page('.case', function (box) {
+    var view = box.view, raf = 0, last = 0, seen = true, ran = false;
+    if (!view) {
+      try { view = box.view = build(box); } catch (e) { box.querySelectorAll('canvas').forEach(function (c) { c.remove(); }); return; } // 沒有 WebGL
+      box.classList.add('live');
+    }
+    function loop(now) { raf = requestAnimationFrame(loop); var dt = Math.min(.04, (now - last) / 1000); last = now; if (seen) view.move(dt); }
+    function go() { cancelAnimationFrame(raf); if (Dye.moving()) { if (!ran) { ran = true; view.drop(); } last = performance.now(); raf = requestAnimationFrame(loop); } else view.still(); }
+    function point(e) { view.point(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5); }
+    var ro = new ResizeObserver(view.size); ro.observe(box);
+    var eye = new IntersectionObserver(function (l) { seen = l[l.length - 1].isIntersecting; }); eye.observe(box);
+    view.size(); go();
+    document.addEventListener('dye-motion', go); addEventListener('pointermove', point, { passive: true });
+    return function () { cancelAnimationFrame(raf); ro.disconnect(); eye.disconnect(); document.removeEventListener('dye-motion', go); removeEventListener('pointermove', point); };
+  });
+})();

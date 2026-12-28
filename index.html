@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大染缸 ZWaniMusic｜製作動畫＆音樂的工作室</title>
+<meta name="description" content="大染缸 ZWaniMusic，製作動畫＆音樂的工作室。嘻哈專輯《浸墨 Inked》、幹話系列、輕鬆系列、二次元圈系列。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070504">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="大染缸 ZWaniMusic">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="大染缸 ZWaniMusic｜製作動畫＆音樂的工作室">
+<meta property="og:description" content="大染缸 ZWaniMusic，製作動畫＆音樂的工作室。嘻哈專輯《浸墨 Inked》、幹話系列、輕鬆系列、二次元圈系列。">
+<!-- 網站有正式網址後，把 og:image 改成完整網址，例如 https://你的網域/images/v_ink.webp -->
+<meta property="og:image" content="images/v_ink.webp">
+<link rel="icon" href="images/icon.png" type="image/png">
+<link rel="preload" href="fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>
+(function (h) { // 舊網址的區塊現在是獨立分頁
+  var to = { about: 'about.html', videos: 'videos.html', latest: 'videos.html', s1: 'videos.html#s1', s2: 'videos.html#s2', s3: 'videos.html#s3', music: 'music.html', community: 'community.html', 'members-title': 'community.html#members-title', contact: 'contact.html' }[h];
+  if (to) location.replace(to);
+})(location.hash.slice(1));
+(function (d) { // 先決定要不要動，畫面才不會閃
+  var m = null, seen = true;
+  try { m = localStorage.getItem('dye-motion'); seen = sessionStorage.getItem('dye-seen'); sessionStorage.setItem('dye-seen', '1'); } catch (e) {}
+  if (m ? m === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+  try { if (sessionStorage.getItem('dye-cut')) { if (d.classList.contains('motion')) d.classList.add('arriving'); else sessionStorage.removeItem('dye-cut'); } } catch (e) {}
+  if (!seen && d.classList.contains('motion')) d.classList.add('intro');
+})(document.documentElement);
+</script>
+<script src="js/fx.js" defer blocking="render"></script>
+<script src="js/sfx-data.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到主要內容</a>
+<div class="loader" aria-hidden="true"><i class="scratch"></i><i class="scratch"></i><p><span>這個社會，</span><span>是個大染缸</span></p></div>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="index.html" data-cut="大染缸"><img src="images/logo-mark-sm.webp" alt="大染缸主頁" width="240" height="152"></a>
+    <nav aria-label="主選單">
+      <ul>
+        <li><a href="about.html">關於</a></li>
+        <li><a href="videos.html">影片</a></li>
+        <li><a href="music.html">音樂</a></li>
+        <li><a href="community.html">社群</a></li>
+        <li><a href="contact.html">合作</a></li>
+        <li><a href="sitemap.html">網站導覽</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="art" aria-hidden="true">
+      <img class="a-glitch " src="images/fx/glitch.webp" srcset="images/fx/glitch-sm.webp 900w, images/fx/glitch.webp 1600w" sizes="(max-width: 40em) 450px, 1600px" alt="" data-z="0.3" data-depth="6" loading="lazy">
+      <img class="a-splat p1" src="images/fx/splat1.webp" srcset="images/fx/splat1-sm.webp 520w, images/fx/splat1.webp 900w" sizes="(max-width: 40em) 260px, 900px" alt="" data-z="0.14" data-depth="10" loading="lazy">
+      <img class="a-splat p2" src="images/fx/splat1.webp" srcset="images/fx/splat1-sm.webp 520w, images/fx/splat1.webp 900w" sizes="(max-width: 40em) 260px, 900px" alt="" data-z="0.06" data-depth="14" loading="lazy">
+      <i class="leak"></i>
+      <img class="a-chain n1" src="images/fx/chain.webp" alt="" data-z="0.2" data-depth="14" loading="lazy">
+      <span class="ghosts " data-z=".16" data-depth="12"><b>大染缸</b><b>大染缸</b><b>大染缸</b></span>
+      <i class="a-line l1"></i><i class="a-line l2"></i>
+    </div>
+    <div class="hero-grid">
+      <h1 id="hero-title">大<span class="fire">染</span>缸</h1>
+      <img class="character" data-z=".1" data-depth="-10" src="images/character.webp" srcset="images/character-sm.webp 900w, images/character.webp 1500w" sizes="(max-width: 40em) 420px, 1000px" alt="大染缸的頻道角色張瑋：黑色鮑伯頭挑染橘色，脖子掛著橘色耳機，面無表情看著你" width="1500" height="1500">
+      <div class="hero-copy">
+        <p class="tagline">製作動畫、音樂的工作室</p>
+        <ul class="buttons">
+          <li><a class="button button-hot" href="https://www.youtube.com/@ZWaniMusic" target="_blank" rel="noopener" title="另開新視窗">前往 <span lang="en">YouTube</span> 頻道<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
+          <li><a class="button" href="videos.html" data-cut="影片">查看曠世鉅作</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="art front" aria-hidden="true">
+      <img class="a-hand h1" src="images/fx/hand.webp" srcset="images/fx/hand-sm.webp 480w, images/fx/hand.webp 900w" sizes="(max-width: 40em) 240px, 900px" alt="" data-z="-0.12" data-depth="26">
+      <img class="a-hand h2" src="images/fx/hand.webp" srcset="images/fx/hand-sm.webp 480w, images/fx/hand.webp 900w" sizes="(max-width: 40em) 240px, 900px" alt="" data-z="-0.12" data-depth="26">
+      <img class="a-blade b1" src="images/fx/blade.webp" alt="" data-z="-0.2" data-depth="22" loading="lazy">
+      <div class="barcode" aria-hidden="true"><i></i><span>ZWANI-0001</span></div>
+    </div>
+    <ul class="frames" aria-label="分頁入口">
+      <li><a href="about.html" data-cut="關於"><img src="images/v_zhijiang.webp" alt="" width="800" height="450"><b>關於</b><span>大染缸是誰</span></a></li>
+      <li><a href="videos.html" data-cut="影片"><img src="images/v_netizen.webp" alt="" width="800" height="450"><b>影片</b><span>三個系列的播放清單</span></a></li>
+      <li><a href="music.html" data-cut="音樂"><img src="images/v_ink.webp" alt="" width="800" height="450"><b>音樂</b><span>專輯與音樂影片</span></a></li>
+      <li><a href="community.html" data-cut="社群"><img src="images/v_huiquan.webp" alt="" width="800" height="450"><b>社群</b><span>平台、群組與會員</span></a></li>
+      <li><a href="contact.html" data-cut="合作"><img src="images/v_zijian.webp" alt="" width="800" height="450"><b>合作</b><span>業配、合作、表演</span></a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="footer-name">大染缸 <span lang="en">ZWaniMusic</span></p>
+    <p>製作動畫＆音樂的工作室</p>
+    <p>合作信箱：<a href="mailto:darangang.work@gmail.com" title="寄信到合作信箱">darangang.work@gmail.com</a></p>
+    <ul>
+      <li><a href="sitemap.html">網站導覽</a></li>
+      <li><a href="accessibility.html">無障礙聲明</a></li>
+      <li><a href="#top">回到頁首</a></li>
+    </ul>
+    <!-- 取得無障礙標章後，把核發的標章圖片與連結放在這裡。未核發前不可放標章圖案。 -->
+    <p>© 2026 大染缸 <span lang="en">ZWaniMusic</span></p>
+    <div class="powered">
+      <p lang="en">Powered by</p>
+      <a href="https://asdtw.org" target="_blank" rel="noopener" title="另開新視窗"><img src="images/powered-by-asdtw.png" alt="福爾摩沙自閉大公社" width="1600" height="400" loading="lazy"></a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

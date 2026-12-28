@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影片｜大染缸 ZWaniMusic</title>
+<meta name="description" content="大染缸的幹話系列、輕鬆系列與二次元圈系列影片播放清單。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070504">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="大染缸 ZWaniMusic">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="影片｜大染缸 ZWaniMusic">
+<meta property="og:description" content="大染缸的幹話系列、輕鬆系列與二次元圈系列影片播放清單。">
+<!-- 網站有正式網址後，把 og:image 改成完整網址，例如 https://你的網域/images/v_ink.webp -->
+<meta property="og:image" content="images/v_ink.webp">
+<link rel="icon" href="images/icon.png" type="image/png">
+<link rel="preload" href="fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>
+(function (d) { // 先決定要不要動，畫面才不會閃
+  var m = null, seen = true;
+  try { m = localStorage.getItem('dye-motion'); seen = sessionStorage.getItem('dye-seen'); sessionStorage.setItem('dye-seen', '1'); } catch (e) {}
+  if (m ? m === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+  try { if (sessionStorage.getItem('dye-cut')) { if (d.classList.contains('motion')) d.classList.add('arriving'); else sessionStorage.removeItem('dye-cut'); } } catch (e) {}
+  if (!seen && d.classList.contains('motion')) d.classList.add('intro');
+})(document.documentElement);
+</script>
+<script src="js/fx.js" defer blocking="render"></script>
+<script src="js/sfx-data.js" defer></script>
+<script src="js/playlist.js" defer></script>
+<script src="js/videos.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="index.html" data-cut="大染缸"><img src="images/logo-mark-sm.webp" alt="大染缸主頁" width="240" height="152"></a>
+    <nav aria-label="主選單">
+      <ul>
+        <li><a href="about.html">關於</a></li>
+        <li><a href="videos.html" aria-current="page">影片</a></li>
+        <li><a href="music.html">音樂</a></li>
+        <li><a href="community.html">社群</a></li>
+        <li><a href="contact.html">合作</a></li>
+        <li><a href="sitemap.html">網站導覽</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="reels">
+    <div class="art" aria-hidden="true">
+      <img class="a-splat p4" src="images/fx/splat1.webp" srcset="images/fx/splat1-sm.webp 520w, images/fx/splat1.webp 900w" sizes="(max-width: 40em) 260px, 900px" alt="" data-z="0.2" data-depth="10" loading="lazy">
+      <img class="a-blade b3" src="images/fx/blade.webp" alt="" data-z="-0.16" data-depth="22" loading="lazy">
+      <img class="a-glitch g5" src="images/fx/glitch.webp" srcset="images/fx/glitch-sm.webp 900w, images/fx/glitch.webp 1600w" sizes="(max-width: 40em) 450px, 1600px" alt="" data-z="0.25" data-depth="6" loading="lazy">
+      <img class="a-hand h4" src="images/fx/hand.webp" srcset="images/fx/hand-sm.webp 480w, images/fx/hand.webp 900w" sizes="(max-width: 40em) 240px, 900px" alt="" data-z="-0.1" data-depth="14" loading="lazy">
+      <img class="a-chain n3" src="images/fx/chain.webp" alt="" data-z="0.1" data-depth="14" loading="lazy">
+    </div>
+    <div class="wrap page-head">
+      <h1>影片</h1>
+      <p class="lead">頻道內容大致落在三條主線上。點任一部影片，就會在 <span lang="en">YouTube</span> 開啟。</p>
+    </div>
+<!-- 新影片由 js/videos.js 自動補上。要手動新增影片：複製任一個 <li>…</li>，換掉網址裡的影片代碼、縮圖和標題即可。 -->
+    <section class="reel latest" aria-labelledby="latest" hidden>
+      <div class="wrap reel-head">
+        <h2 id="latest">最新影片</h2>
+        
+        
+      </div>
+      <div class="film"><ul class="reel-track">
+          
+      </ul></div>
+    </section>
+    <section class="reel" data-list="PLnNMgJdmSDLxqeRAj32OygsELfYPo04u_" aria-labelledby="s1">
+      <div class="wrap reel-head">
+        <h2 id="s1">幹話系列</h2>
+        <p>搞耍影片，獻給那些對自己的抗壓性很有自信，想圖樂的觀眾。</p>
+        <a class="button button-line" href="https://www.youtube.com/playlist?list=PLnNMgJdmSDLxqeRAj32OygsELfYPo04u_" target="_blank" rel="noopener" title="另開新視窗"><span class="sr">幹話系列：</span>給我去看播放清單<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a>
+      </div>
+      <div class="film"><ul class="reel-track">
+          <li><a class="video" href="https://www.youtube.com/watch?v=ECOsz6dOLmY" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/v_netizen.webp" alt="" width="800" height="450" loading="lazy">
+            <span class="video-title">網友以為的精神疾病<span lang="en">be like</span>:【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 22 分 31 秒</span><span aria-hidden="true">22:31</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=FIU28cmTD_E" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/v_zijian.webp" alt="" width="800" height="450" loading="lazy">
+            <span class="video-title">「對不起，我有精神疾病」【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 22 分 45 秒</span><span aria-hidden="true">22:45</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=ELpSsdeMFzI" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/v_fatbaby.webp" alt="" width="800" height="450" loading="lazy">
+            <span class="video-title">你不是憂鬱症，是肥巨嬰【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 9 分 9 秒</span><span aria-hidden="true">9:09</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=aN1tS7Q_XzY" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/aN1tS7Q_XzY.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">反串不是你犯蠢的資本【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=JsTutzJ_2cY" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/JsTutzJ_2cY.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">二次元角帳尷尬出了新的下限【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 11 分 15 秒</span><span aria-hidden="true">11:15</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=e6rKyitDBYA" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/e6rKyitDBYA.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">夢女圈過激仔的愛恨情仇【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 11 分 14 秒</span><span aria-hidden="true">11:14</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=slwdsTXtpRw" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/slwdsTXtpRw.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">繪圈虛偽到了新的境界【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 13 分 46 秒</span><span aria-hidden="true">13:46</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=d8uz1Srairw" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/d8uz1Srairw.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">實測繪圈有多虛偽【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=cmbPDS9lw18" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/cmbPDS9lw18.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">嘲笑小學生致癌短影片【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=orw2VsdpH-Q" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/orw2VsdpH-Q.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">回擊 <span lang="en">Threads</span> 上的斷章取義【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=3o_1jT7GXUQ" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/3o_1jT7GXUQ.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">如何用手指做動畫【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=J1_GNdCLbCg" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/J1_GNdCLbCg.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">影音創作者的最大危機【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=UTAKdOEb4bg" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/UTAKdOEb4bg.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">政治腦正在毀滅音樂圈？【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=jxH7TsD8RXY" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/jxH7TsD8RXY.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">AI顛覆了影音產業【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+      </ul></div>
+    </section>
+    <section class="reel" data-list="PLnNMgJdmSDLx8lsFJk-8MNNSP_2LdvfTC" aria-labelledby="s2">
+      <div class="wrap reel-head">
+        <h2 id="s2">輕鬆系列</h2>
+        <p>給那些想找影片配飯，或是對人生還有希望的觀眾。</p>
+        <a class="button button-line" href="https://www.youtube.com/playlist?list=PLnNMgJdmSDLx8lsFJk-8MNNSP_2LdvfTC" target="_blank" rel="noopener" title="另開新視窗"><span class="sr">輕鬆系列：</span>給我去看播放清單<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a>
+      </div>
+      <div class="film"><ul class="reel-track">
+          <li><a class="video" href="https://www.youtube.com/watch?v=O-X0nOMMnTg" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/v_zhijiang.webp" alt="" width="800" height="450" loading="lazy">
+            <span class="video-title">降智二創刷新了我的認知【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 14 分 29 秒</span><span aria-hidden="true">14:29</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=mRPYhEcxU5g" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/v_sanjianguan.webp" alt="" width="800" height="450" loading="lazy">
+            <span class="video-title">降智二創震碎了我的三觀【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 11 分 7 秒</span><span aria-hidden="true">11:07</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=QfxgZaidpMM" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/v_album.webp" alt="" width="800" height="450" loading="lazy">
+            <span class="video-title">我發行了一整張專輯【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 8 分 15 秒</span><span aria-hidden="true">8:15</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=eSPG_0TR5Y4" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/eSPG_0TR5Y4.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">和繪圖菜雞比賽做動畫【大染缸】| @ifeisu0402<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=KQg5DQPjnXk" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/KQg5DQPjnXk.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">十分鐘教你成為創作歌手【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=7Pdx_xsSDKY" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/7Pdx_xsSDKY.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">全台最欻的反詐騙宣導【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=WNZNBF7fbF4" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/WNZNBF7fbF4.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">我不是男娘【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=gnE2CBGGT20" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/gnE2CBGGT20.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">1000訂閱 Q&amp;A【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=l1c3ZvhRcs0" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/l1c3ZvhRcs0.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">放火迷因大賽的會場有多鳥？【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=uH7mbmevfcY" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/uH7mbmevfcY.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">?【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+      </ul></div>
+    </section>
+    <section class="reel" data-list="PLnNMgJdmSDLzaCaCOpABWVx4jSZrY86in" aria-labelledby="s3">
+      <div class="wrap reel-head">
+        <h2 id="s3">二次元圈系列</h2>
+        <p>專門服務二次元觀眾的經典系列。</p>
+        <a class="button button-line" href="https://www.youtube.com/playlist?list=PLnNMgJdmSDLzaCaCOpABWVx4jSZrY86in" target="_blank" rel="noopener" title="另開新視窗"><span class="sr">二次元圈系列：</span>給我去看播放清單<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a>
+      </div>
+      <div class="film"><ul class="reel-track">
+          <li><a class="video" href="https://www.youtube.com/watch?v=JsTutzJ_2cY" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/v_2daccount.webp" alt="" width="800" height="450" loading="lazy">
+            <span class="video-title">二次元角帳尷尬出了新的下限【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 11 分 15 秒</span><span aria-hidden="true">11:15</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=e6rKyitDBYA" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/v_dreamgirl.webp" alt="" width="800" height="450" loading="lazy">
+            <span class="video-title">夢女圈過激仔的愛恨情仇【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 11 分 14 秒</span><span aria-hidden="true">11:14</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=slwdsTXtpRw" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/v_huiquan.webp" alt="" width="800" height="450" loading="lazy">
+            <span class="video-title">繪圈虛偽到了新的境界【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span><span class="dur"><span class="sr">，片長 13 分 46 秒</span><span aria-hidden="true">13:46</span></span>
+          </a></li>
+          <li><a class="video" href="https://www.youtube.com/watch?v=d8uz1Srairw" target="_blank" rel="noopener" title="另開新視窗">
+            <img src="images/thumbs/d8uz1Srairw.jpg" alt="" width="320" height="180" loading="lazy">
+            <span class="video-title">實測繪圈有多虛偽【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></span>
+          </a></li>
+      </ul></div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="footer-name">大染缸 <span lang="en">ZWaniMusic</span></p>
+    <p>製作動畫＆音樂的工作室</p>
+    <p>合作信箱：<a href="mailto:darangang.work@gmail.com" title="寄信到合作信箱">darangang.work@gmail.com</a></p>
+    <ul>
+      <li><a href="sitemap.html">網站導覽</a></li>
+      <li><a href="accessibility.html">無障礙聲明</a></li>
+      <li><a href="#top">回到頁首</a></li>
+    </ul>
+    <!-- 取得無障礙標章後，把核發的標章圖片與連結放在這裡。未核發前不可放標章圖案。 -->
+    <p>© 2026 大染缸 <span lang="en">ZWaniMusic</span></p>
+    <div class="powered">
+      <p lang="en">Powered by</p>
+      <a href="https://asdtw.org" target="_blank" rel="noopener" title="另開新視窗"><img src="images/powered-by-asdtw.png" alt="福爾摩沙自閉大公社" width="1600" height="400" loading="lazy"></a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,43 @@
+// 專輯頁的 30 秒試聽小視窗。完整版請大家去串流平台聽。歌詞填在 js/lyrics.js，填了就會顯示在視窗裡。
+(function () {
+  'use strict';
+  Dye.page('#player', function (box) {
+    var $ = function (id) { return box.querySelector('#' + id); };
+    var audio = $('player-audio'), toggle = $('player-toggle'), seek = $('player-seek'), time = $('player-time'), volume = $('player-volume'), level = $('player-level');
+    var title = $('player-title'), youtube = $('player-youtube'), lyrics = $('player-lyrics');
+    var ready = !!box.dataset.ready;
+
+    function draw() {
+      var s = Math.min(30, Math.round(audio.currentTime || 0));
+      seek.value = s; seek.setAttribute('aria-valuetext', s + ' 秒，共 30 秒'); time.textContent = s + ' / 30 秒';
+      seek.style.setProperty('--fill', s / .3 + '%'); volume.style.setProperty('--fill', volume.value + '%');
+      toggle.textContent = !audio.paused ? '暫停' : audio.ended ? '再聽一次' : '播放';
+      box.classList.toggle('playing', !audio.paused); box.classList.toggle('ended', audio.ended);
+    }
+    function play() { audio.play().catch(function () { toggle.textContent = '播放'; }); }
+    function open(button) {
+      var li = button.closest('li'), id = button.dataset.track, name = li.querySelector('.track-title').textContent, words = ((window.TRACK_LYRICS || {})[id] || '').trim();
+      title.textContent = name; toggle.setAttribute('aria-describedby', 'player-title');
+      youtube.href = li.querySelector('.full').href;
+      lyrics.textContent = '';
+      if (words) { var h = document.createElement('h3'), p = document.createElement('p'); h.textContent = '試聽段落歌詞'; p.className = 'lyrics'; p.textContent = words; lyrics.append(h, p); }
+      else { var n = document.createElement('p'); n.textContent = '這段試聽的歌詞還在整理。'; lyrics.append(n); }
+      audio.src = 'audio/' + id + '.mp3'; audio.volume = volume.value / 100;
+      draw(); box.showModal(); title.focus(); play();
+    }
+
+    if (!ready) {
+      box.dataset.ready = '1';
+      ['timeupdate', 'play', 'pause', 'ended', 'loadedmetadata'].forEach(function (n) { audio.addEventListener(n, draw); });
+      audio.addEventListener('timeupdate', function () { if (audio.currentTime >= 30) audio.pause(); });
+      toggle.addEventListener('click', function () { if (audio.paused) play(); else audio.pause(); });
+      seek.addEventListener('input', function () { audio.currentTime = +seek.value; draw(); });
+      volume.addEventListener('input', function () { audio.volume = volume.value / 100; level.textContent = volume.value + '%'; draw(); });
+      $('player-close').addEventListener('click', function () { box.close(); });
+      box.addEventListener('close', function () { audio.pause(); }); // 按 Esc 也會走這裡，焦點由瀏覽器還給原本的按鈕
+      box.addEventListener('click', function (e) { if (e.target === box) { var r = box.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close(); } });
+      box.closest('main').querySelectorAll('.try').forEach(function (b) { b.hidden = false; b.setAttribute('aria-haspopup', 'dialog'); b.addEventListener('click', function () { open(b); }); });
+    }
+    return function () { if (box.open) box.close(); audio.pause(); };
+  });
+})();

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合作｜大染缸 ZWaniMusic</title>
+<meta name="description" content="大染缸的業配、動畫製作、音樂合作與現場表演洽詢。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070504">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="大染缸 ZWaniMusic">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="合作｜大染缸 ZWaniMusic">
+<meta property="og:description" content="大染缸的業配、動畫製作、音樂合作與現場表演洽詢。">
+<!-- 網站有正式網址後，把 og:image 改成完整網址，例如 https://你的網域/images/v_ink.webp -->
+<meta property="og:image" content="images/v_ink.webp">
+<link rel="icon" href="images/icon.png" type="image/png">
+<link rel="preload" href="fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script>
+(function (d) { // 先決定要不要動，畫面才不會閃
+  var m = null, seen = true;
+  try { m = localStorage.getItem('dye-motion'); seen = sessionStorage.getItem('dye-seen'); sessionStorage.setItem('dye-seen', '1'); } catch (e) {}
+  if (m ? m === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+  try { if (sessionStorage.getItem('dye-cut')) { if (d.classList.contains('motion')) d.classList.add('arriving'); else sessionStorage.removeItem('dye-cut'); } } catch (e) {}
+  if (!seen && d.classList.contains('motion')) d.classList.add('intro');
+})(document.documentElement);
+</script>
+<script src="js/fx.js" defer blocking="render"></script>
+<script src="js/sfx-data.js" defer></script>
+<script src="js/contact.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="index.html" data-cut="大染缸"><img src="images/logo-mark-sm.webp" alt="大染缸主頁" width="240" height="152"></a>
+    <nav aria-label="主選單">
+      <ul>
+        <li><a href="about.html">關於</a></li>
+        <li><a href="videos.html">影片</a></li>
+        <li><a href="music.html">音樂</a></li>
+        <li><a href="community.html">社群</a></li>
+        <li><a href="contact.html" aria-current="page">合作</a></li>
+        <li><a href="sitemap.html">網站導覽</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="contact" aria-labelledby="contact-title">
+    <div class="art" aria-hidden="true">
+      <img class="a-glitch g7" src="images/fx/glitch.webp" srcset="images/fx/glitch-sm.webp 900w, images/fx/glitch.webp 1600w" sizes="(max-width: 40em) 450px, 1600px" alt="" data-z="0.3" data-depth="6" loading="lazy">
+      <img class="a-hand h7" src="images/fx/hand.webp" srcset="images/fx/hand-sm.webp 480w, images/fx/hand.webp 900w" sizes="(max-width: 40em) 240px, 900px" alt="" data-z="-0.08" data-depth="18" loading="lazy">
+      <img class="a-splat p7" src="images/fx/splat1.webp" srcset="images/fx/splat1-sm.webp 520w, images/fx/splat1.webp 900w" sizes="(max-width: 40em) 260px, 900px" alt="" data-z="0.12" data-depth="10" loading="lazy">
+      <img class="a-chain n6" src="images/fx/chain.webp" alt="" data-z="0.1" data-depth="14" loading="lazy">
+    </div>
+    <div class="wrap">
+      <div class="contact-info">
+        <h1 id="contact-title"><span class="nb">業配、</span><span class="nb">合作、</span><span class="nb">表演</span></h1>
+        <p>動畫製作、音樂合作、品牌宣導或現場演出，都歡迎直接來訊。最快的方式是<a href="https://www.instagram.com/zwanimusic" target="_blank" rel="noopener" title="另開新視窗">私訊 <span lang="en">Instagram</span><svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a>或寄信到合作信箱。</p>
+        <p class="mail"><a href="mailto:darangang.work@gmail.com">darangang.work<wbr>@gmail.com</a></p>
+        <p><button class="button" type="button" id="copy-mail" data-mail="darangang.work@gmail.com" hidden>複製信箱</button></p>
+        <p class="status" id="copy-status" role="status"></p>
+        <div class="barcode" aria-hidden="true"><i></i><span>COLLAB-ZWANI</span></div>
+      </div>
+      <form id="contact-form" action="mailto:darangang.work@gmail.com" method="post" enctype="text/plain" novalidate>
+        <div class="error-summary" id="error-summary" tabindex="-1" role="alert" hidden></div>
+        <p>標示「必填」的欄位都要填寫。按下按鈕後會開啟你的郵件軟體，內容都帶好了，你確認過再寄出。這個網站不會儲存你填的資料。</p>
+        <p class="field">
+          <label for="name">稱呼或單位（必填）</label>
+          <input id="name" name="稱呼或單位" type="text" autocomplete="name" required aria-describedby="name-error">
+          <span class="error" id="name-error"></span>
+        </p>
+        <p class="field">
+          <label for="email">聯絡 <span lang="en">Email</span>（必填，例如 you@example.com）</label>
+          <input id="email" name="聯絡信箱" type="email" autocomplete="email" required aria-describedby="email-error">
+          <span class="error" id="email-error"></span>
+        </p>
+        <fieldset>
+          <legend>合作類型</legend>
+          <ul>
+            <li><input type="radio" id="type1" name="合作類型" value="業配或商業宣導" checked><label for="type1">業配或商業宣導</label></li>
+            <li><input type="radio" id="type2" name="合作類型" value="動畫製作委託"><label for="type2">動畫製作委託</label></li>
+            <li><input type="radio" id="type3" name="合作類型" value="音樂合作"><label for="type3">音樂合作</label></li>
+            <li><input type="radio" id="type4" name="合作類型" value="現場表演或活動"><label for="type4">現場表演或活動</label></li>
+            <li><input type="radio" id="type5" name="合作類型" value="其他"><label for="type5">其他</label></li>
+          </ul>
+        </fieldset>
+        <p class="field">
+          <label for="message">需求說明（必填）</label>
+          <span class="hint" id="message-hint">簡述時程、預算範圍與想做的內容</span>
+          <textarea id="message" name="需求說明" rows="6" required aria-describedby="message-hint message-error"></textarea>
+          <span class="error" id="message-error"></span>
+        </p>
+        <p><button class="button button-hot" type="submit">開啟郵件軟體寄出</button></p>
+        <p class="status" id="form-status" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p class="footer-name">大染缸 <span lang="en">ZWaniMusic</span></p>
+    <p>製作動畫＆音樂的工作室</p>
+    <p>合作信箱：<a href="mailto:darangang.work@gmail.com" title="寄信到合作信箱">darangang.work@gmail.com</a></p>
+    <ul>
+      <li><a href="sitemap.html">網站導覽</a></li>
+      <li><a href="accessibility.html">無障礙聲明</a></li>
+      <li><a href="#top">回到頁首</a></li>
+    </ul>
+    <!-- 取得無障礙標章後，把核發的標章圖片與連結放在這裡。未核發前不可放標章圖案。 -->
+    <p>© 2026 大染缸 <span lang="en">ZWaniMusic</span></p>
+    <div class="powered">
+      <p lang="en">Powered by</p>
+      <a href="https://asdtw.org" target="_blank" rel="noopener" title="另開新視窗"><img src="images/powered-by-asdtw.png" alt="福爾摩沙自閉大公社" width="1600" height="400" loading="lazy"></a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
