@@ -79,6 +79,7 @@
       noise(t, .4 + k * .03, 'bandpass', 420 + k * 90, 170, .5, 1.6); noise(t, .03, 'highpass', 2600, 1800, .4); tone(t, .16, 130, 48, .6);
       for (var i = 0; i < 3 + k; i++) noise(t + .05 + i * .035, .014, 'bandpass', rand(1500, 3200), 1100, .22, 5);
     },
+    cry: function (t, k) { for (var i = 0; i < 2 + k; i++) drip(rand(.35, .9), i * rand(.08, .12)); }, // 眼淚一滴滴掉，k 是第幾下
     ping: function (t) { [0, .21, .42].forEach(function (d, i) { tone(t + d, .5, 1480, 1460, .13 / (i * 1.8 + 1)); tone(t + d, .3, 2960, 2920, .035 / (i + 1)); }); tone(t, .5, 90, 55, .4); },
     servo: function (t) { tone(t, .2, 190, 340, .07, 'sawtooth'); tone(t + .2, .12, 340, 210, .05, 'sawtooth'); noise(t, .02, 'highpass', 3000, 2000, .25); noise(t + .3, .025, 'bandpass', 1800, 900, .3, 2); },
     zoom: function (t) { swell(t, .28, 260, 1500, .2); tone(t, .26, 220, 520, .09); },
