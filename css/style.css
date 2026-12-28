@@ -680,10 +680,10 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
   .reel-count { padding: 0; font-size: .9375em; line-height: 1.4; }
   .reel-bar { display: none; }
   .listen { gap: .75em; margin: 1em 0; }
-  .listen-card { min-height: 5.75em; padding-left: 9em; }
+  .listen-card { grid-template-columns: minmax(0, 1fr) auto; column-gap: .375em; min-height: 5.75em; padding-left: 9em; }
   .listen-card::before { width: 5.75em; } .listen-card::after { left: 2.7em; top: .2em; width: 5.35em; }
   .listen-card .ico { left: 2.99em; width: 1.9375em; height: 1.9375em; }
-  .listen-text b { font-size: 1.3125em; white-space: nowrap; }
+  .listen-text b { font-size: 1.3125em; line-height: 1.2; }
   .gates { padding-top: 2.5em; }
 
   /* 浸墨 */
@@ -756,6 +756,7 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
 }
 
 @media (max-width: 39.99em) { .orbit-pad button { width: 3.375em; height: 3.375em; } }
+@media (max-width: 25em) { .listen-text b { font-size: 1.1875em; letter-spacing: 0; } } /* Apple Music 維持一行，YouTube Music 放不下就換行 */
 /* 最窄的手機 */
 @media (max-width: 22em) {
   .platforms a { max-width: none; }
