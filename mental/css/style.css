@@ -220,6 +220,10 @@ html:not(.js) #loader{display:none}
 .s-head{position:relative;padding:44px var(--gut) 0;max-width:1400px;margin:auto}
 .s-head h1{font-size:clamp(52px,7vw,104px);transform:scaleY(1.12);transform-origin:0 100%;line-height:1.1}
 .s-head p{color:#d5cfc7;margin-top:12px}
+.submit{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:11px 22px 13px 24px;border-radius:99px;background:#f4e8d2;color:#140803;font:900 20px/1.2 var(--ming);letter-spacing:.06em;text-decoration:none;box-shadow:3px 4px 0 var(--red);transition:background-color .2s,transform .2s}
+.submit:hover{background:#fff;transform:translate(-1px,-2px)}
+.submit:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+.submit svg{width:20px;flex:none}
 .tools{position:sticky;top:calc(var(--bar) + 14px);z-index:20;display:flex;justify-content:flex-end;padding:0 var(--gut);max-width:1400px;margin:-46px auto 0;pointer-events:none}
 #shuffle{pointer-events:auto;font:700 15.5px/1 var(--sans);color:#140803;background:#f0702a;border:0;border-radius:99px;padding:13px 20px 13px 16px;display:flex;align-items:center;gap:9px;cursor:pointer;box-shadow:3px 4px 0 rgba(233,220,196,.28);transition:background-color .2s}
 #shuffle:hover{background:#ff8d45}
@@ -393,7 +397,7 @@ html:not(.js) #loader{display:none}
   .tri .date{order:-1;padding:0;margin-bottom:6px}
   .links{grid-template-columns:1fr}
   .about-art{opacity:.17}
-  .tools{margin-top:18px}.pool{margin-top:26px}
+  .tools{margin-top:-46px}.pool{margin-top:36px}
   .lane{gap:44px}
   .bub{padding:32px 34px}
   .opt{padding:24px 36px;min-height:96px}.opts{gap:14px}.game-art{opacity:.34}.game-art .q5{display:none}.level b{font-size:18px}.done .game-art{opacity:.08}.sheet{padding:24px 16px;margin:0 -8px}.r-map{grid-template-columns:repeat(5,1fr)}.r-opts li{padding:11px 12px;gap:11px}.r-opts em{max-width:4.6em;text-align:right}.game-art .q2{width:560px}.stars svg{width:26px;height:26px}.verdict{padding:20px 18px 24px}
@@ -403,4 +407,4 @@ html:not(.js) #loader{display:none}
   .spin use{opacity:.9}.float{display:none}
   .slam{display:none}
 }
-@media (max-width:360px){.bar{gap:7px}.bar a{font-size:15px}.bar a:not(.back){padding-inline:4px}.bar .back{margin-right:0}}
+@media (max-width:360px){.tools{margin-top:14px}.bar{gap:7px}.bar a{font-size:15px}.bar a:not(.back){padding-inline:4px}.bar .back{margin-right:0}}
