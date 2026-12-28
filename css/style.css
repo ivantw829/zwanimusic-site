@@ -330,7 +330,7 @@ main section { position: relative; }
 .case.live .case-still { visibility: hidden; }
 .case.live { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .case.live.held { cursor: grabbing; }
 .album-hero > .wrap { pointer-events: none; } .album-hero > .wrap > * { pointer-events: auto; }
-.case-pad { position: relative; z-index: 3; display: flex; justify-content: center; gap: .5em; margin: 0 0 1.5em; } .case-pad[hidden] { display: none; }
+.case:focus-visible { outline: none; box-shadow: none; } .case:focus-visible::after { content: ""; position: absolute; inset: .5em 1em; border: .1875em solid var(--accent); outline: .1875em solid #000; pointer-events: none; } /* 焦點框只框住盒子 */
 .album-hero h1 { margin-bottom: .1em; font-size: 4.5em; line-height: 1.05; text-shadow: 0 0 .3em #000; }
 .album-hero .lead { background: rgba(3, 3, 3, .72); box-shadow: 0 0 1em .75em rgba(3, 3, 3, .72); }
 .album-hero .meta { width: fit-content; background: rgba(3, 3, 3, .72); box-shadow: 0 0 .75em .5em rgba(3, 3, 3, .72); }
@@ -575,7 +575,7 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
   .reel-head { grid-template-columns: auto 1fr auto; } .reel-head h2 { margin: 0; font-size: 3.25em; } .reel-head p { margin: 0 0 .5em; } .reel-head .button { grid-column: 3; }
   .reel-track > li { width: 21em; } .reel-track { padding-left: max(1.25em, calc(50vw - 37.5em)); padding-right: max(1.25em, calc(50vw - 37.5em)); scroll-padding-left: max(1.25em, calc(50vw - 37.5em)); }
   .album-hero > .wrap { min-height: calc(100vh - 7em); display: grid; align-content: center; grid-template-columns: minmax(0, 38em); }
-  .case { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } .case-still { left: 20%; } .case-pad { position: absolute; right: 0; bottom: 3.5em; width: 60%; margin: 0; padding-left: 8em; } .album-hero h1 { font-size: 7em; }
+  .case { position: absolute; left: 0; top: 0; width: 100%; height: 100%; } .case-still { left: 20%; } .case:focus-visible::after { inset: 12% 8% 20% 50%; } .album-hero h1 { font-size: 7em; }
   .album-hero .listen { gap: .75em; } .album-hero .listen-card { --p: .8; --cy: 33%; } .album-hero .listen-card .ico { width: 2.125em; height: 2.125em; } .album-hero .listen-text { left: 1.125em; bottom: .5em; font-size: .9375em; } .album-hero .listen-text b { font-size: 1.1875em; white-space: nowrap; } .album-hero .listen-card .ext { left: calc(var(--p) * 100% - 1.5em); top: .625em; width: .875em; height: .875em; }
   .tracklist { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .25em; } .tracklist > li { min-height: 36em; padding-top: 1.25em; } .track-title { font-size: 2.75em; } .tracklist > li::before { font-size: 3em; }
   .tracks h2, .mvs h2, .finish h2, .gates h2 { font-size: 3.5em; }

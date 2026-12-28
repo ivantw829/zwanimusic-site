@@ -143,7 +143,8 @@
       hold: function (on) { held = on; if (on) vx = vy = 0; },
       drag: function (x, y) { roll(x, y); if (!Dye.moving()) draw(); },
       fling: function (x, y) { var s = Math.hypot(x, y), m = s > MAX ? MAX / s : 1; vx = x * m; vy = y * m; if (s > 3) Dye.sfx('flick'); },
-      knock: function () { if (!landed) return; sink = 4.2; vx += (Math.random() - .5) * 5; vy += 1.5 + Math.random() * 2; splash(.6); Dye.sfx('knock'); },
+      push: function (x, y) { var s = Math.hypot(vx + x, vy + y), m = s > MAX ? MAX / s : 1; vx = (vx + x) * m; vy = (vy + y) * m; if (s > 3) Dye.sfx('flick'); },
+      knock: function () { if (!landed) return; var x = vx + (vx < 0 ? -1 : 1) * (2.4 + Math.random() * 2), y = vy + 1 + Math.random() * 1.5, s = Math.hypot(x, y), m = s > MAX ? MAX / s : 1; vx = x * m; vy = y * m; sink = 4.2; splash(.6); Dye.sfx('knock'); }, // 連續敲會越轉越快
       point: function (x, y) { ex = x; ey = y; },
       move: function (dt) { t.value += dt; again.value += dt;
         if (!landed && t.value >= FALL) { landed = true; Dye.sfx('slam'); }
@@ -162,25 +163,28 @@
       try { view = box.view = build(box); } catch (e) { box.querySelectorAll('canvas').forEach(function (c) { c.remove(); }); return; } // 沒有 WebGL
       box.classList.add('live');
     }
-    var pad = box.parentNode.querySelector('.case-pad'), grip = null, moved = 0, sp = [0, 0], lastMove = 0;
-    pad.hidden = false;
-    function down(e) { if (e.button || grip !== null) return; grip = e.pointerId; box.setPointerCapture(grip); moved = 0; sp = [0, 0]; box.lx = e.clientX; box.ly = e.clientY; box.classList.add('held'); view.hold(true); }
+    var grip = null, touched = false, moved = 0, sp = [0, 0], lastMove = 0;
+    box.setAttribute('role', 'button'); box.tabIndex = 0; // 鍵盤：Enter、空白鍵敲它，方向鍵轉它
+    box.setAttribute('aria-label', '敲《浸墨》的光碟盒。透明盒子半沉在墨面上，光碟印著專輯封面，也可以用方向鍵轉動');
+    function down(e) { if (e.button || grip !== null) return; touched = true; grip = e.pointerId; box.setPointerCapture(grip); moved = 0; sp = [0, 0]; box.lx = e.clientX; box.ly = e.clientY; box.classList.add('held'); view.hold(true); }
     function drag(e) {
       if (e.pointerId !== grip) return; var x = (e.clientX - box.lx) * .011, y = (e.clientY - box.ly) * .011, now = performance.now(), dt = Math.max(8, now - lastMove) / 1000;
       box.lx = e.clientX; box.ly = e.clientY; lastMove = now; moved += Math.abs(x) + Math.abs(y); view.drag(x, y);
       var k = Math.min(1, dt * 18); sp[0] += (x / dt * 1.4 - sp[0]) * k; sp[1] += (y / dt * 1.4 - sp[1]) * k;
     }
     function up(e) {
-      if (e.pointerId !== grip) return; grip = null; box.classList.remove('held'); view.hold(false); if (!Dye.moving()) return;
-      if (moved < .06) { if (e.type === 'pointerup') view.knock(); } else if (performance.now() - lastMove < 90) view.fling(sp[0], sp[1]);
+      if (e.pointerId !== grip) return; grip = null; box.classList.remove('held'); view.hold(false);
+      if (moved < .06) { if (e.type === 'pointerup') hit(); } else if (!Dye.moving()) return; else if (performance.now() - lastMove < 90) view.fling(sp[0], sp[1]);
     }
-    function quiet(e) { e.preventDefault(); } // 換掉全站共用的點擊聲
-    function press(e) {
-      var b = e.target.closest('button'); if (!b) return; e.preventDefault();
-      if (!Dye.moving()) { view.drag(.8, 0); return; }
-      if (b.dataset.act === 'drop') view.drop(); else view.fling((Math.random() < .5 ? -1 : 1) * 15, (Math.random() - .5) * 14);
+    function hit() { if (Dye.moving()) view.knock(); else view.drag(.5, 0); }
+    function click(e) { e.preventDefault(); if (!touched) hit(); touched = false; } // 換掉全站共用的點擊聲；報讀軟體只會送出 click
+    function key(e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) hit(); return; }
+      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return;
+      e.preventDefault(); if (!Dye.moving()) view.drag(d[0] * .3, d[1] * .3); else if (!e.repeat) view.push(d[0] * 5, d[1] * 5);
     }
-    box.addEventListener('pointerdown', down); box.addEventListener('pointermove', drag); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); box.addEventListener('click', quiet); pad.addEventListener('click', press);
+    box.addEventListener('pointerdown', down); box.addEventListener('pointermove', drag); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); box.addEventListener('click', click); box.addEventListener('keydown', key);
     function loop(now) { raf = requestAnimationFrame(loop); var dt = Math.min(.04, (now - last) / 1000); last = now; if (seen) view.move(dt); else Dye.hum('wind', 0); }
     function go() { Dye.hum('wind', 0); cancelAnimationFrame(raf); if (Dye.moving()) { if (!ran) { ran = true; view.drop(); } last = performance.now(); raf = requestAnimationFrame(loop); } else view.still(); }
     function point(e) { view.point(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5); }
@@ -188,6 +192,6 @@
     var eye = new IntersectionObserver(function (l) { seen = l[l.length - 1].isIntersecting; }); eye.observe(box);
     view.size(); go();
     document.addEventListener('dye-motion', go); addEventListener('pointermove', point, { passive: true });
-    return function () { cancelAnimationFrame(raf); Dye.hum('wind', 0); box.removeEventListener('pointerdown', down); box.removeEventListener('pointermove', drag); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up); box.removeEventListener('click', quiet); pad.removeEventListener('click', press); ro.disconnect(); eye.disconnect(); document.removeEventListener('dye-motion', go); removeEventListener('pointermove', point); };
+    return function () { cancelAnimationFrame(raf); Dye.hum('wind', 0); box.removeEventListener('pointerdown', down); box.removeEventListener('pointermove', drag); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up); box.removeEventListener('click', click); box.removeEventListener('keydown', key); ro.disconnect(); eye.disconnect(); document.removeEventListener('dye-motion', go); removeEventListener('pointermove', point); };
   });
 })();
