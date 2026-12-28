@@ -44,9 +44,9 @@ window.SITE = {
   /* 音效。on：訪客第一次來時預設開或關；volume：總音量 0 到 1；ambience：放映機底噪。 */
   sound: { on: true, volume: 0.7, ambience: true },
 
-  /* 彩蛋：螢幕碎裂。chance 是每次開啟網站的中獎機率（0.02 ＝ 2%，0 ＝ 關掉），
+  /* 彩蛋：螢幕碎裂。chance 是每次開啟網站的中獎機率（0.005 ＝ 0.5%；碎過一次後七天內不會再出現，0 ＝ 關掉），
      holdMs 是碎裂畫面停留的毫秒數，note 是恢復後顯示的那句話。 */
-  crack: { chance: 0.02, holdMs: 10000, note: "騙你的，螢幕沒壞。" },
+  crack: { chance: 0.005, holdMs: 10000, note: "騙你的，螢幕沒壞。" },
 
   /* 首頁投稿輪播的間隔 */
   rotateMs: 5000

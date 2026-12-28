@@ -1,10 +1,10 @@
-// 螢幕碎裂彩蛋：每次進入一個頁面有 2% 的機率，五秒後螢幕從邊框裂開，裂紋和漏液晶一路蔓延，約 90 秒後整個螢幕漏滿，接著一門光砲用十秒把螢幕修好。
+// 螢幕碎裂彩蛋：每次進入一個頁面有 0.5% 的機率，同一個瀏覽器出現過一次之後七天內不會再出現（和 mental/ 的碎裂彩蛋一起算）；五秒後螢幕從邊框裂開，裂紋和漏液晶一路蔓延，約 90 秒後整個螢幕漏滿，接著一門光砲用十秒把螢幕修好。
 // 沒有任何現成圖片或錄音：裂紋是模擬玻璃裂開的過程長出來的，光影由顯示卡即時計算，聲音是逐個樣本合成的，所以每次都不一樣。
 // 純裝飾，不擋滑鼠和鍵盤，按 Esc 可以立刻收掉；訪客關掉動畫時不會出現。
 // 想看效果：網址後面加 ?crack 一定會出現；加 ?crack=數字，同樣大小的視窗每次都裂成同一個樣子；再加 &fix 直接跳到修復前三秒。
 (function () {
   'use strict';
-  var CHANCE = .02, WAIT = 5, LAST = 90, FIX = 10; // 機率；進入頁面後幾秒裂開；裂開後幾秒開始修；修復共幾秒
+  var CHANCE = .005, REST = 7 * 864e5, WAIT = 5, LAST = 90, FIX = 10; // 機率；出現過之後休息多久（毫秒）；進入頁面後幾秒裂開；裂開後幾秒開始修；修復共幾秒
   var FULL = LAST * .97, SPREAD = LAST * .8, READY = 2, RATE = 44100; // 第幾秒整個螢幕漏滿；第幾秒裂紋佈滿；提早幾秒開始準備；聲音取樣率
   var PI = Math.PI, live = null;
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -684,11 +684,12 @@
   }
 
   /* 每進入一個頁面擲一次。裂開之後換頁，裂痕會留在螢幕上，修好才消失 */
+  function rested() { try { return Date.now() - (+localStorage.getItem('dye-crack') || 0) > REST; } catch (e) { return true; } }
   Dye.page('h1', function () {
     var ask = /[?&]crack(?:=(\d+))?(?:&|$)/.exec(location.search);
-    if (live || !Dye.moving() || !ask && Math.random() >= CHANCE) return;
+    if (live || !Dye.moving() || !ask && (Math.random() >= CHANCE || !rested())) return;
     var seed = ask && ask[1] ? +ask[1] : Math.floor(Math.random() * 4294967296), mine = null;
-    var a = setTimeout(function () { if (Dye.moving() && !live) mine = live = show(seed); }, (WAIT - READY) * 1000), b = setTimeout(function () { if (mine) mine.start(); }, WAIT * 1000);
+    var a = setTimeout(function () { if (Dye.moving() && !live) mine = live = show(seed); }, (WAIT - READY) * 1000), b = setTimeout(function () { if (!mine) return; if (!ask) try { localStorage.setItem('dye-crack', Date.now()); } catch (e) {} mine.start(); }, WAIT * 1000);
     return function () { if (mine && mine.running()) return; clearTimeout(a); clearTimeout(b); if (mine) mine.stop(); };
   });
 })();
