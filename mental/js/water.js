@@ -7,7 +7,8 @@
   'use strict';
   var eye = document.querySelector('.eye'), TEX = window.WATER_TEX;
   if (!eye || !TEX || !window.requestAnimationFrame) return;
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var calm = document.documentElement.classList.contains('calm');
+  document.addEventListener('dye-motion', function () { calm = document.documentElement.classList.contains('calm'); });
   var pics = eye.querySelectorAll('img');
   var cv = document.createElement('canvas'), hit = document.createElement('div');
   var gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
@@ -227,7 +228,7 @@
   function up() { if (!ptr.down) return; ptr.down = false; if (P.length > 25) loose = true; still = calm ? -200 : 0; }
   hit.addEventListener('pointerup', up); hit.addEventListener('pointercancel', up);
   var sy = scrollY; addEventListener('scroll', function () { if (vis) shake = Math.max(-900, Math.min(900, shake + (sy - scrollY) * 5)); sy = scrollY; }, { passive: true });
-  addEventListener('resize', wake); document.addEventListener('visibilitychange', wake);
+  addEventListener('resize', wake); document.addEventListener('dye-motion', function () { still = 0; wake(); }); document.addEventListener('visibilitychange', wake);
   cv.addEventListener('webglcontextlost', function () { vis = false; cv.remove(); hit.remove(); });
   new IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting; last = 0; if (calm && P.length < 26) W = 0; wake(); }).observe(eye);
   window.Water = { P: function () { return P; }, state: function () { return [P.length, loose, W, HT, src]; } };

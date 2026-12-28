@@ -137,7 +137,7 @@
     if (!armed || document.documentElement.classList.contains('loading') || !e.isTrusted || (!e.clientX && !e.clientY)) return;
     var t = e.target.closest ? e.target : document.body;
     /* 正在讀投稿、看頁尾求助資訊、要離開網站或調音效時，不要嚇人 */
-    if (t.closest('.pool,.foot,#sound,a[target=_blank]')) return;
+    if (t.closest('.pool,.foot,.fx-controls,a[target=_blank]')) return;
     armed = false; smash(e.clientX, e.clientY);
   }, true);
 })();
