@@ -20,9 +20,9 @@
 /* 主頁「精神疾病三部曲」大標和按鈕用的字，免得為了這幾個字下載上面那份 1.2 MB 的備用字型 */
 @font-face {
   font-family: "Display Ming"; /* 源流明體 Heavy 子集，SIL OFL 授權 */
-  src: url("../fonts/ming-trilogy.woff2?v=6") format("woff2");
+  src: url("../fonts/ming-trilogy.woff2?v=7") format("woff2");
   font-weight: 900; font-display: swap;
-  unicode-range: U+4E09,U+516C,U+5373,U+5C07,U+75BE,U+75C5,U+795E,U+958B;
+  unicode-range: U+4E09,U+516C,U+5373,U+5C07,U+6B23,U+75BE,U+75C5,U+795E,U+8CDE,U+958B;
 }
 
 /* 顏色。預設是張瑋的黑橘；ink 是浸墨頁，day 是星冉的白藍，void 是 ??? 頁。
@@ -520,7 +520,6 @@ fieldset input:checked + label { border-color: var(--hot); background: #3a1807; 
 .trilogy-go { position: relative; isolation: isolate; display: grid; align-content: center; justify-items: center; margin: 0; padding: 1.5em 1.25em; min-height: 7em; color: #140803; text-decoration: none; text-align: center; }
 .trilogy-go::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-a); background: linear-gradient(#fff4e2, #fff4e2) 0 100% / 100% 0 no-repeat #f0702a; }
 .trilogy-go b { font-family: var(--ming); font-weight: 900; font-size: 2em; line-height: 1.2; letter-spacing: .04em; }
-.trilogy-go span { font-weight: 700; }
 a.trilogy-go:hover::before, a.trilogy-go:focus-visible::before { background-size: 100% 100%; }
 .motion .trilogy-go::before { transition: background-size .45s var(--flow); }
 .trilogy-hand { display: none; }
