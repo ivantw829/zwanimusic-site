@@ -8,9 +8,10 @@
     var ready = !!box.dataset.ready;
 
     function draw() {
-      var s = Math.min(30, Math.round(audio.currentTime || 0));
-      seek.value = s; seek.setAttribute('aria-valuetext', s + ' 秒，共 30 秒'); time.textContent = s + ' / 30 秒';
-      seek.style.setProperty('--fill', s / .3 + '%'); volume.style.setProperty('--fill', volume.value + '%');
+      var len = Math.min(30, Math.round(audio.duration || 30)), s = Math.min(len, Math.round(audio.currentTime || 0)); // 片段剪在歌詞句子之間，長度 28 到 30 秒
+      seek.max = len;
+      seek.value = s; seek.setAttribute('aria-valuetext', s + ' 秒，共 ' + len + ' 秒'); time.textContent = s + ' / ' + len + ' 秒';
+      seek.style.setProperty('--fill', s / len * 100 + '%'); volume.style.setProperty('--fill', volume.value + '%');
       toggle.textContent = !audio.paused ? '暫停' : audio.ended ? '再聽一次' : '播放';
       box.classList.toggle('playing', !audio.paused); box.classList.toggle('ended', audio.ended);
     }
@@ -24,7 +25,7 @@
         var d = document.createElement('details'), s = document.createElement('summary'), p = document.createElement('p');
         s.textContent = '歌詞文字版（無障礙）'; p.className = 'lyrics'; p.textContent = words; d.append(s, p); lyrics.append(d);
       }
-      audio.src = 'audio/' + id + '.mp3'; audio.volume = volume.value / 100;
+      audio.src = 'audio/' + id + '.mp3?v=2'; audio.volume = volume.value / 100; // 換音檔時把 v 加一，免得瀏覽器放舊的
       draw(); box.showModal(); title.focus(); play();
     }
 
