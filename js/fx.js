@@ -1,4 +1,4 @@
-// 音效、過場、景深、換頁。操作音效只在訪客操作時響。背景有一層很輕的白噪音，和精神疾病三部曲專題網站同一段，
+// 音效、過場、景深、換頁。操作音效只在訪客操作時響，例外是少數彩蛋（糖漿爆炸、螢幕碎裂）。背景有一層很輕的白噪音，和精神疾病三部曲專題網站同一段，
 // 訪客第一次點擊或按鍵之後才開始，試聽歌曲或播放嵌入影片時會先淡出。
 // 音效和動畫都能在頁首關掉，選擇會記在訪客自己的瀏覽器。系統設定「減少動態效果」時，動畫預設關閉。
 (function () {
@@ -153,6 +153,9 @@
     },
     ping: function (t) { [0, .21, .42].forEach(function (d, i) { tone(t + d, .5, 1480, 1460, .13 / (i * 1.8 + 1)); tone(t + d, .3, 2960, 2920, .035 / (i + 1)); }); tone(t, .5, 90, 55, .4); },
     servo: function (t) { tone(t, .2, 190, 340, .07, 'sawtooth'); tone(t + .2, .12, 340, 210, .05, 'sawtooth'); noise(t, .02, 'highpass', 3000, 2000, .25); noise(t + .3, .025, 'bandpass', 1800, 900, .3, 2); },
+    crack: function (t, s) { // 螢幕碎裂：樣本由 js/crack.js 現場算好，這裡只負責播
+      var b = ctx.createBuffer(2, s.l.length, s.rate), n = ctx.createBufferSource(); b.copyToChannel(s.l, 0); b.copyToChannel(s.r, 1); n.buffer = b; n.connect(out); n.start(t);
+    },
     zoom: function (t) { swell(t, .28, 260, 1500, .2); tone(t, .26, 220, 520, .09); },
     shutter: function (t) { noise(t, .035, 'highpass', 3200, 1800, .4); noise(t + .055, .05, 'bandpass', 1500, 700, .5, 2); tone(t + .055, .05, 220, 90, .22, 'square'); },
     glitch: function (t) { for (var i = 0; i < 7; i++) { var a = t + i * .028; if (Math.random() < .75) tone(a, .024, rand(180, 2600), rand(120, 900), .1, 'square'); if (Math.random() < .5) noise(a, .02, 'bandpass', rand(900, 5000), 700, .3, 3); } },
@@ -166,7 +169,7 @@
     s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + len);
   }
   function touched() { return !navigator.userActivation || navigator.userActivation.hasBeenActive; } // 訪客還沒點過頁面時，瀏覽器不准出聲
-  var LONG = { nuke: 1, acid: 1, trip: 1 }, lately = []; // 長的音效各走一條音軌，中途可以收掉
+  var LONG = { nuke: 1, acid: 1, trip: 1, crack: 1 }, lately = []; // 長的音效各走一條音軌，中途可以收掉
   function synth(name, k) {
     if (!touched() || !wake()) return;
     var keep = out; if (LONG[name]) { out = ctx.createGain(); out.connect(keep); lately.push(out); if (lately.length > 3) lately.shift(); }
