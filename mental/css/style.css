@@ -465,6 +465,32 @@ dialog.win{position:fixed;inset:0;height:max-content}
 .w-ask .w-btn{padding-block:12px}
 @media (max-width:480px){.w-row{flex-direction:column;align-items:flex-start;gap:14px;padding:22px 18px 6px}.w-icon{width:66px;height:66px}.w-foot{justify-content:stretch;padding:16px 18px 20px}.w-btn{flex:1}.win.w-warn{translate:-10px 0}}
 
+/* 視窗裡的東西一樣一樣進場；關掉動畫時由上面的 .calm 規則直接跳到最後 */
+.win{animation:w-bloom .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes w-bloom{0%,20%{background-position:calc(100% + 26em) calc(100% + 15em),0 0}}
+.w-bar{animation:w-wipe .38s cubic-bezier(.3,0,.1,1) calc(.16s - var(--d,0s)) both}
+@keyframes w-wipe{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0)}}
+.w-bar>span{animation:w-in .3s ease-out calc(.34s - var(--d,0s)) both}
+.w-icon{animation:w-stamp .42s cubic-bezier(.2,1.5,.4,1) calc(.24s - var(--d,0s)) both}
+@keyframes w-stamp{0%{opacity:0;transform:scale(2.1) rotate(-16deg);filter:blur(3px)}45%{opacity:1;transform:scale(.88) rotate(3deg);filter:none}}
+.w-text h2{animation:w-rise .5s cubic-bezier(.15,.85,.25,1) calc(.28s - var(--d,0s)) both}
+@keyframes w-rise{0%{opacity:0;transform:translateY(.55em);clip-path:inset(0 0 100%)}100%{clip-path:inset(-10%)}}
+.w-text>:not(h2){animation:w-in .4s ease-out calc(.4s - var(--d,0s)) both}
+@keyframes w-in{0%{opacity:0;transform:translateY(8px)}}
+.w-foot .w-btn{animation:w-in .36s cubic-bezier(.2,1.2,.4,1) calc(.4s - var(--d,0s) + var(--i,0)*.07s) both}
+/* 換內容時外框還在，標題列不重來，其他東西早一點進場 */
+.w-swap{--d:.22s}
+.w-swap .w-bar,.w-swap .w-bar>span{animation:none}
+/* 殘影一格一格甩出來 */
+.win.w-warn{animation:w-bloom .7s cubic-bezier(.2,.8,.2,1) both,w-trail .42s steps(3) .16s both}
+@keyframes w-trail{0%{box-shadow:inset 0 0 0 1px #4a3a2e,0 0 0 -2px #0d0806,0 0 0 0 #ffb04f,0 0 0 -2px #0d0806,0 0 0 0 #f0702a,0 0 0 -2px #0d0806,0 0 0 0 #a92c0c}}
+/* 「是」：五秒倒數時底色從左邊慢慢燒過去，燒滿才能按 */
+.w-yes{position:relative;isolation:isolate;overflow:hidden}
+.w-yes:disabled::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#5c1a08,#8f2a0b);transform-origin:0 0;animation:w-burn 5s linear both}
+@keyframes w-burn{0%{transform:scaleX(0)}}
+.w-foot .w-ready{animation:w-ready .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes w-ready{0%{transform:scale(.9);filter:brightness(1.5)}50%{transform:scale(1.06)}}
+
 /* ───── 結局 ───── */
 .blinded{overflow:hidden}
 .blinded body>:not(.blind){visibility:hidden!important}
@@ -487,6 +513,12 @@ dialog.win{position:fixed;inset:0;height:max-content}
 /* 右眼：整個畫面染紅 */
 .b-red{background:radial-gradient(75% 90% at 72% 44%,#e8200f,#b00d08 55%,#4a0304);mix-blend-mode:multiply;opacity:0}
 .b-eye .b-red{opacity:1;transition:opacity .25s}
+/* 即時計算的噴血（js/gore.js）。顯示卡不支援時才用下面兩張靜態圖 */
+.b-gore{position:absolute;inset:0}
+.b-gore canvas{display:block;width:100%;height:100%}
+.b-gl :is(.b-stage,.b-iris,.b-red,.b-blood,.b-run,.b-slip){visibility:hidden}
+.b-gl .b-cracks{opacity:.55}
+.b-gl.b-after .b-cracks{opacity:.3}
 .b-blood,.b-run{left:auto;width:max(74%,100vh);background:url(../assets/end-blood.webp) 0 50%/cover;opacity:0}
 .b-run{background-image:url(../assets/end-run.webp);clip-path:inset(0 0 72%)}
 .b-eye .b-blood{opacity:.94;animation:b-spray .16s ease-out}
@@ -500,9 +532,14 @@ dialog.win{position:fixed;inset:0;height:max-content}
 /* 左眼：膠片從左邊燒過來，燒完只剩黑。餘燼過幾秒熄掉 */
 .b-dark,.b-ember{position:absolute;top:-2%;bottom:-2%;left:0;width:71%;background:url(../assets/end-dark.webp) 0 0/100% 100%;transform:translateX(-101%)}
 .b-ember{background-image:url(../assets/end-ember.webp)}
-.b-eye .b-dark,.b-eye .b-ember{transform:none;transition:transform .42s cubic-bezier(.12,.75,.3,1)}
+.b-burn .b-dark,.b-burn .b-ember{transform:none;transition:transform .7s cubic-bezier(.08,.7,.2,1)}
 .b-after .b-ember{opacity:0;transition:opacity 5s ease-in}
-.b-line{position:absolute;left:0;top:0;width:45%;height:100%;display:grid;place-items:center;margin:0;font:200 min(2.75vw,2.3529em)/1.6 "Noto Serif TC Variable","Noto Serif TC","Songti TC","PMingLiU",serif;letter-spacing:.16em;text-indent:.16em;white-space:nowrap;color:#ff4030;opacity:0}
-.b-say .b-line{opacity:1;transition:opacity 2.6s}
-@media (orientation:portrait){.b-line{writing-mode:vertical-rl;text-indent:0;font-size:min(5.2vh,7.4vw,2.3529em)}}
+/* 最後一句：和血同一個紅，細明體，和瞳孔在同一條水平線上。像照片在暗房裡顯影，一個字一個字浮出來 */
+.b-line{position:absolute;left:0;top:0;width:45%;height:calc(var(--y,50%)*2);display:grid;place-items:center;margin:0;font:200 min(2.55vw,2.3529em)/1.7 "Noto Serif TC Variable","Noto Serif TC","Songti TC","PMingLiU",serif;letter-spacing:.24em;text-indent:.24em;white-space:nowrap}
+.b-read{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.b-type{filter:drop-shadow(0 0 .5em rgba(226,34,16,.42))}
+.b-type span{display:inline-block;text-indent:0;opacity:0;color:#f0402c;background:linear-gradient(168deg,#ff8a70 6%,#f0402c 42%,#d92817 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.b-say .b-type span{opacity:1;animation:b-develop 2.2s cubic-bezier(.2,.7,.2,1) calc(var(--i)*.13s) both}
+@keyframes b-develop{0%{opacity:0;filter:blur(9px);transform:translateY(.12em) scale(1.12)}55%{opacity:.75}100%{filter:blur(0)}}
+@media (orientation:portrait){.b-line{writing-mode:vertical-rl;text-indent:0;letter-spacing:.2em;font-size:min(4.6vh,7vw,2.3529em)}}
 .b-calm *{transition:none!important;animation:none!important}
