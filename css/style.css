@@ -336,7 +336,8 @@ main section { position: relative; }
 .player-links .ico { width: 1.5em; height: 1.5em; }
 .player-links a:hover { background: var(--cream); color: #140803; }
 .ended .player-links a { border-color: var(--hot); background: var(--hot); color: var(--on-hot); }
-.player-lyrics { margin-top: 1em; } .player-lyrics p { margin: 0; } .player-lyrics h3 { font-size: 1.125em; }
+.player-lyrics:not(:empty) { margin-top: 1em; } .player-lyrics p { margin: .5em 0 0; }
+.player-lyrics summary { width: fit-content; padding: .375em 0; cursor: pointer; } .player-lyrics summary:hover { color: var(--accent); }
 .lyrics { white-space: pre-line; }
 .player-close { margin: 1em 0 0; }
 

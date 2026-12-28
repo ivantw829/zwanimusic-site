@@ -1,4 +1,4 @@
-// 專輯頁的 30 秒試聽小視窗。完整版請大家去串流平台聽。歌詞填在 js/lyrics.js，填了就會顯示在視窗裡。
+// 專輯頁的 30 秒試聽小視窗。完整版請大家去串流平台聽。歌詞填在 js/lyrics.js，填了之後，視窗裡會出現預設收合的「歌詞文字版」。
 (function () {
   'use strict';
   Dye.page('#player', function (box) {
@@ -20,8 +20,10 @@
       title.textContent = name; toggle.setAttribute('aria-describedby', 'player-title');
       youtube.href = li.querySelector('.full').href;
       lyrics.textContent = '';
-      if (words) { var h = document.createElement('h3'), p = document.createElement('p'); h.textContent = '試聽段落歌詞'; p.className = 'lyrics'; p.textContent = words; lyrics.append(h, p); }
-      else { var n = document.createElement('p'); n.textContent = '這段試聽的歌詞還在整理。'; lyrics.append(n); }
+      if (words) { // 平常收著，需要文字版的人再展開。每次打開視窗都從收合開始
+        var d = document.createElement('details'), s = document.createElement('summary'), p = document.createElement('p');
+        s.textContent = '歌詞文字版（無障礙）'; p.className = 'lyrics'; p.textContent = words; d.append(s, p); lyrics.append(d);
+      }
       audio.src = 'audio/' + id + '.mp3'; audio.volume = volume.value / 100;
       draw(); box.showModal(); title.focus(); play();
     }
