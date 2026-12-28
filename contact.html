@@ -15,8 +15,8 @@
 <!-- 網站有正式網址後，把 og:image 改成完整網址，例如 https://你的網域/images/v_ink.webp -->
 <meta property="og:image" content="images/v_ink.webp">
 <link rel="icon" href="images/icon.png" type="image/png">
-<link rel="preload" href="fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css">
+<link rel="preload" href="fonts/ming.woff2?v=4" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=4">
 <script>
 (function (d) { // 先決定要不要動，畫面才不會閃
   var m = null, seen = true;
@@ -43,7 +43,6 @@
         <li><a href="music.html">音樂</a></li>
         <li><a href="community.html">社群</a></li>
         <li><a href="contact.html" aria-current="page">合作</a></li>
-        <li><a href="sitemap.html">網站導覽</a></li>
       </ul>
     </nav>
   </div>
@@ -55,20 +54,19 @@
       <img class="a-glitch g7" src="images/fx/glitch.webp" srcset="images/fx/glitch-sm.webp 900w, images/fx/glitch.webp 1600w" sizes="(max-width: 40em) 450px, 1600px" alt="" data-z="0.3" data-depth="6" loading="lazy">
       <img class="a-hand h7" src="images/fx/hand.webp" srcset="images/fx/hand-sm.webp 480w, images/fx/hand.webp 900w" sizes="(max-width: 40em) 240px, 900px" alt="" data-z="-0.08" data-depth="18" loading="lazy">
       <img class="a-splat p7" src="images/fx/splat1.webp" srcset="images/fx/splat1-sm.webp 520w, images/fx/splat1.webp 900w" sizes="(max-width: 40em) 260px, 900px" alt="" data-z="0.12" data-depth="10" loading="lazy">
-      <img class="a-chain n6" src="images/fx/chain.webp" alt="" data-z="0.1" data-depth="14" loading="lazy">
     </div>
     <div class="wrap">
       <div class="contact-info">
         <h1 id="contact-title"><span class="nb">業配、</span><span class="nb">合作、</span><span class="nb">表演</span></h1>
         <p>動畫製作、音樂合作、品牌宣導或現場演出，都歡迎直接來訊。最快的方式是<a href="https://www.instagram.com/zwanimusic" target="_blank" rel="noopener" title="另開新視窗">私訊 <span lang="en">Instagram</span><svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a>或寄信到合作信箱。</p>
-        <p class="mail"><a href="mailto:darangang.work@gmail.com">darangang.work<wbr>@gmail.com</a></p>
-        <p><button class="button" type="button" id="copy-mail" data-mail="darangang.work@gmail.com" hidden>複製信箱</button></p>
+        <p class="mail"><a href="mailto:zw@asdtw.org">zw@asdtw.org</a></p>
+        <p><button class="button" type="button" id="copy-mail" data-mail="zw@asdtw.org" hidden>複製信箱</button></p>
         <p class="status" id="copy-status" role="status"></p>
         <div class="barcode" aria-hidden="true"><i></i><span>COLLAB-ZWANI</span></div>
       </div>
-      <form id="contact-form" action="mailto:darangang.work@gmail.com" method="post" enctype="text/plain" novalidate>
+      <form id="contact-form" action="mailto:zw@asdtw.org" method="post" enctype="text/plain" novalidate>
         <div class="error-summary" id="error-summary" tabindex="-1" role="alert" hidden></div>
-        <p>標示「必填」的欄位都要填寫。按下按鈕後會開啟你的郵件軟體，內容都帶好了，你確認過再寄出。這個網站不會儲存你填的資料。</p>
+        <p>標示「必填」的欄位都要填寫。填完後可以選 Gmail、Outlook、郵件軟體寄出，或複製內容。你要在信箱按下寄出，我們才會收到。這個網站不會儲存你填的資料。</p>
         <p class="field">
           <label for="name">稱呼或單位（必填）</label>
           <input id="name" name="稱呼或單位" type="text" autocomplete="name" required aria-describedby="name-error">
@@ -95,7 +93,17 @@
           <textarea id="message" name="需求說明" rows="6" required aria-describedby="message-hint message-error"></textarea>
           <span class="error" id="message-error"></span>
         </p>
-        <p><button class="button button-hot" type="submit">開啟郵件軟體寄出</button></p>
+        <p><button class="button button-hot" type="submit">下一步：選擇寄信方式</button></p>
+        <div class="send" id="send" tabindex="-1" role="group" aria-labelledby="send-title" hidden>
+          <h2 id="send-title">內容填好了，選一種方式寄出</h2>
+          <p>會開啟寫好的信，確認後按寄出就完成了。</p>
+          <ul>
+            <li><a class="button button-hot" id="send-gmail" href="https://mail.google.com/" target="_blank" rel="noopener" title="另開新視窗">用 <span lang="en">Gmail</span> 寄<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
+            <li><a class="button" id="send-outlook" href="https://outlook.live.com/" target="_blank" rel="noopener" title="另開新視窗">用 <span lang="en">Outlook</span> 寄<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
+            <li><a class="button" id="send-app" href="mailto:zw@asdtw.org">用郵件軟體寄</a></li>
+            <li><button class="button" type="button" id="send-copy">複製信件內容</button></li>
+          </ul>
+        </div>
         <p class="status" id="form-status" role="status"></p>
       </form>
     </div>
@@ -106,7 +114,7 @@
   <div class="wrap">
     <p class="footer-name">大染缸 <span lang="en">ZWaniMusic</span></p>
     <p>製作動畫＆音樂的工作室</p>
-    <p>合作信箱：<a href="mailto:darangang.work@gmail.com" title="寄信到合作信箱">darangang.work@gmail.com</a></p>
+    <p>合作信箱：<a href="mailto:zw@asdtw.org" title="寄信到合作信箱">zw@asdtw.org</a></p>
     <ul>
       <li><a href="sitemap.html">網站導覽</a></li>
       <li><a href="accessibility.html">無障礙聲明</a></li>

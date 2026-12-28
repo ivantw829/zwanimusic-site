@@ -13,8 +13,8 @@
 <meta property="og:title" content="???｜大染缸 ZWaniMusic">
 <meta property="og:description" content="???">
 <link rel="icon" href="images/icon.png" type="image/png">
-<link rel="preload" href="fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css">
+<link rel="preload" href="fonts/ming.woff2?v=4" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=4">
 <script>
 (function (d) { // 先決定要不要動，畫面才不會閃
   var m = null, seen = true;
@@ -42,6 +42,14 @@
 <main id="main" tabindex="-1">
   <section class="void" aria-labelledby="void-title">
     <div class="orbit" role="img" aria-label="一顆緩慢自轉的星球，表面布滿黑白的城市地圖，旁邊有一顆月球和發著藍白光的太陽"><img class="orbit-still" src="images/planet-still.webp" alt="" width="1600" height="900"></div>
+    <div class="orbit-pad" role="group" aria-label="轉動和縮放星球" hidden>
+      <button type="button" data-act="left" aria-label="向左轉" title="向左轉"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" data-act="right" aria-label="向右轉" title="向右轉"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" data-act="up" aria-label="向上轉" title="向上轉"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 15l7-7 7 7"/></svg></button>
+      <button type="button" data-act="down" aria-label="向下轉" title="向下轉"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 9l7 7 7-7"/></svg></button>
+      <button type="button" data-act="near" aria-label="放大" title="放大"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" data-act="away" aria-label="縮小" title="縮小"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/></svg></button>
+    </div>
     <h1 id="void-title">???</h1>
   </section>
 </main>

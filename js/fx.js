@@ -48,7 +48,8 @@
     o.connect(g); g.connect(out); o.start(t); o.stop(t + .2);
   }
 
-  /* 現場合成的新音效：plunge 落墨、shutter 底片過片、glitch 雜訊、beacon 遠方訊號 */
+  /* 現場合成的音效：shutter 底片過片、glitch 雜訊、beacon 遠方訊號
+     光碟盒：fall 墜落、slam 砸進墨裡、knock 敲一下、flick 甩出去；星球：ping 訊號波、servo 轉動、zoom 縮放 */
   var hiss;
   function noise(t, len, type, from, to, vol, q) {
     if (!hiss) { hiss = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); var d = hiss.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
@@ -64,12 +65,51 @@
     o.connect(g); g.connect(out); o.start(t); o.stop(t + len);
   }
   var SYNTH = {
-    plunge: function (t) { tone(t, .7, 150, 38, .75); noise(t, .55, 'lowpass', 2600, 160, .5); for (var i = 0; i < 6; i++) drip(rand(.3, .9), .22 + i * rand(.06, .12)); },
+    fall: function (t) { swell(t, 1, 420, 2600, .3); tone(t, 1.02, 900, 210, .07, 'triangle'); },
+    slam: function (t) { // 塑膠盒拍上去、悶聲、水花、光碟在盒裡顫
+      noise(t, .03, 'highpass', 2600, 1500, .8); tone(t, .05, 1900, 700, .22, 'square'); tone(t, .9, 120, 28, 1); tone(t + .01, .22, 240, 60, .5, 'triangle');
+      noise(t + .02, .75, 'lowpass', 3400, 140, .85); noise(t + .1, .6, 'bandpass', 900, 2600, .22, 1.2);
+      [2310, 3470, 4890].forEach(function (f, i) { tone(t + .015, .8 - i * .18, f, f * .995, .05 - i * .012); });
+      for (var i = 0; i < 9; i++) drip(rand(.3, 1), .3 + i * rand(.07, .13));
+    },
+    knock: function (t) { noise(t, .025, 'bandpass', 2400, 1500, .7, 1.5); tone(t, .06, rand(620, 780), 380, .3, 'triangle'); noise(t + .045, .02, 'highpass', 3000, 2400, .3); tone(t + .02, .35, 105, 45, .55); noise(t + .05, .3, 'lowpass', 1400, 200, .35); drip(.8, .16); drip(.5, .27); },
+    flick: function (t) { swell(t, .32, 500, rand(2600, 3600), .45); for (var i = 0; i < 5; i++) noise(t + .05 + i * i * .014, .012, 'bandpass', 3200 - i * 250, 2200, .28, 4); tone(t + .03, .5, 2850, 2780, .03); },
+    ping: function (t) { [0, .21, .42].forEach(function (d, i) { tone(t + d, .5, 1480, 1460, .13 / (i * 1.8 + 1)); tone(t + d, .3, 2960, 2920, .035 / (i + 1)); }); tone(t, .5, 90, 55, .4); },
+    servo: function (t) { tone(t, .2, 190, 340, .07, 'sawtooth'); tone(t + .2, .12, 340, 210, .05, 'sawtooth'); noise(t, .02, 'highpass', 3000, 2000, .25); noise(t + .3, .025, 'bandpass', 1800, 900, .3, 2); },
+    zoom: function (t) { swell(t, .28, 260, 1500, .2); tone(t, .26, 220, 520, .09); },
     shutter: function (t) { noise(t, .035, 'highpass', 3200, 1800, .4); noise(t + .055, .05, 'bandpass', 1500, 700, .5, 2); tone(t + .055, .05, 220, 90, .22, 'square'); },
     glitch: function (t) { for (var i = 0; i < 7; i++) { var a = t + i * .028; if (Math.random() < .75) tone(a, .024, rand(180, 2600), rand(120, 900), .1, 'square'); if (Math.random() < .5) noise(a, .02, 'bandpass', rand(900, 5000), 700, .3, 3); } },
     beacon: function (t) { tone(t, 1.3, 62, 48, .5); [0, .16, .52].forEach(function (d, i) { tone(t + d, .34, 1180 - i * 190, 1170 - i * 190, .09); }); noise(t, 1.2, 'bandpass', 500, 2400, .07, 6); }
   };
-  function synth(name) { if (wake()) SYNTH[name](ctx.currentTime + .01); }
+  function swell(t, len, from, to, vol) { // 由小到大的風聲
+    noise(t, .001, 'lowpass', 200, 200, .0005);
+    var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = hiss; f.type = 'bandpass'; f.Q.value = 1.4; f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(.0004, t); g.gain.exponentialRampToValueAtTime(vol, t + len * .85); g.gain.linearRampToValueAtTime(0, t + len);
+    s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + len);
+  }
+  function touched() { return !navigator.userActivation || navigator.userActivation.hasBeenActive; } // 訪客還沒點過頁面時，瀏覽器不准出聲
+  function synth(name) { if (touched() && wake()) SYNTH[name](ctx.currentTime + .01); }
+
+  /* 跟著轉速變化的持續聲：wind 光碟盒甩動的風聲，orbit 星球的低鳴。v 是 0 到 1，停下來就沒有聲音 */
+  var hums = {};
+  function hum(kind, v) {
+    var h = hums[kind], on = v > .04 && touched() && wake();
+    if (!h) {
+      if (!on) return;
+      var g = ctx.createGain(), f = ctx.createBiquadFilter(), beat = ctx.createOscillator(), depth = ctx.createGain(), src = [];
+      g.gain.value = 0; depth.gain.value = 0; beat.frequency.value = 1; beat.connect(depth); depth.connect(g.gain); beat.start(); f.connect(g); g.connect(out);
+      if (kind === 'wind') { noise(ctx.currentTime, .001, 'lowpass', 200, 200, .0005); var n = ctx.createBufferSource(); n.buffer = hiss; n.loop = true; f.type = 'bandpass'; f.Q.value = 1.1; n.connect(f); n.start(); src = [n]; }
+      else { f.type = 'lowpass'; src = [1, 1.007, 2.01].map(function (m) { var o = ctx.createOscillator(); o.type = 'sawtooth'; o.mul = m; o.connect(f); o.start(); return o; }); }
+      h = hums[kind] = { g: g, f: f, beat: beat, depth: depth, src: src, quiet: 0 };
+    }
+    var t = ctx.currentTime; v = on ? Math.min(1, v) : 0;
+    var vol = kind === 'wind' ? .34 * v : .07 * v;
+    h.g.gain.setTargetAtTime(vol * .6, t, .07); h.depth.gain.setTargetAtTime(vol * .4, t, .07); h.beat.frequency.setTargetAtTime(.8 + v * (kind === 'wind' ? 5 : 9), t, .1);
+    h.f.frequency.setTargetAtTime(kind === 'wind' ? 260 + v * 1500 : 160 + v * 900, t, .1);
+    h.src.forEach(function (o) { if (o.mul) o.frequency.setTargetAtTime((46 + v * 70) * o.mul, t, .12); });
+    if (v) h.quiet = 0; else if (!h.quiet) h.quiet = t; else if (t - h.quiet > 1) { h.src.concat(h.beat).forEach(function (o) { o.stop(); }); h.g.disconnect(); delete hums[kind]; }
+  }
 
   /* ---------- 飛濺 ---------- */
   function burst(x, y, size) {
@@ -179,7 +219,7 @@
       // 已經在這一頁：不用重新載入，過場後回到頁首或該區塊
       var here = key(el.pathname) === current.key;
       if (!here && inPlace) load(key(el.pathname)).catch(function () {}); // 膠卷撕進來的同時就去拿
-      if (!here) { if (/inked/.test(el.pathname)) synth('plunge'); else if (/unknown/.test(el.pathname)) synth('beacon'); else synth('glitch'); }
+      if (!here) { if (/unknown/.test(el.pathname)) synth('beacon'); else synth('glitch'); }
       cut(el.dataset.cut || (el.textContent.length > 8 ? '大染缸' : el.textContent), to >= 0 && to < from ? -1 : 1, function () {
         if (!here) return inPlace ? visit(el) : (location.href = el.href);
         var spot = el.hash && document.getElementById(el.hash.slice(1));
@@ -245,7 +285,7 @@
   window.Dye = {
     page: function (sel, start) { var job = { sel: sel, start: start }; jobs.push(job); run(job); },
     moving: function () { return motion; },
-    sfx: synth, burst: burst
+    sfx: synth, hum: hum, burst: burst
   };
 
   function visit(link) {

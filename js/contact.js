@@ -1,10 +1,11 @@
-// 合作表單：檢查欄位，沒問題就開啟訪客的郵件軟體。不會把資料送到任何伺服器。
+// 合作表單：檢查欄位，沒問題就帶出寄信方式（Gmail、Outlook、郵件軟體、複製內容）。資料只會帶進訪客自己選的信箱，網站不會收到。
 (function () {
   'use strict';
   var form = document.getElementById('contact-form');
   var summary = document.getElementById('error-summary');
   var formStatus = document.getElementById('form-status');
-  var mail = 'darangang.work@gmail.com';
+  var send = document.getElementById('send'), letter = '';
+  var mail = 'zw@asdtw.org';
 
   var fields = [
     { id: 'name', check: function (v) { return v ? '' : '請填寫稱呼或單位。'; } },
@@ -20,6 +21,7 @@
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     formStatus.textContent = '';
+    send.hidden = true;
     summary.textContent = '';
     summary.hidden = true;
 
@@ -54,10 +56,23 @@
     var type = form.querySelector('input[type="radio"]:checked').value;
     var body = '合作類型：' + type + '\n稱呼或單位：' + value('name') +
       '\n聯絡 Email：' + value('email') + '\n\n需求說明：\n' + value('message');
-    window.location.href = 'mailto:' + mail +
-      '?subject=' + encodeURIComponent('[官網合作洽詢] ' + type + '，' + value('name')) +
-      '&body=' + encodeURIComponent(body);
-    formStatus.textContent = '正在開啟郵件軟體，請在那裡確認內容後寄出。若沒有反應，請直接寄到 ' + mail + '。';
+    var title = '[官網合作洽詢] ' + type + '，' + value('name');
+    letter = '收件人：' + mail + '\n主旨：' + title + '\n\n' + body;
+    // 網址太長時信箱會打不開，改成請對方貼上
+    var long = encodeURIComponent(body).length > 6000, e = encodeURIComponent, text = e(long ? '（內容比較長，請回官網按「複製信件內容」，再貼到這裡）' : body);
+    document.getElementById('send-gmail').href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + e(mail) + '&su=' + e(title) + '&body=' + text;
+    document.getElementById('send-outlook').href = 'https://outlook.live.com/mail/0/deeplink/compose?to=' + e(mail) + '&subject=' + e(title) + '&body=' + text;
+    document.getElementById('send-app').href = 'mailto:' + mail + '?subject=' + e(title) + '&body=' + text;
+    send.hidden = false;
+    send.focus();
+  });
+
+  form.addEventListener('input', function () { send.hidden = true; formStatus.textContent = ''; }); // 改了內容就要重新產生
+  document.getElementById('send-app').addEventListener('click', function () { formStatus.textContent = '如果沒有跳出郵件軟體，表示這台裝置沒有設定，請改用其他方式。'; });
+  document.getElementById('send-copy').addEventListener('click', function () {
+    var failed = function () { formStatus.textContent = '無法自動複製，請改用其他方式，或直接寄到 ' + mail + '。'; };
+    if (!navigator.clipboard) { failed(); return; }
+    navigator.clipboard.writeText(letter).then(function () { formStatus.textContent = '已複製，請貼到新信件，寄到 ' + mail + '。'; }, failed);
   });
 
   // 錯誤清單的連結：直接把游標放進欄位

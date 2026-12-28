@@ -15,8 +15,8 @@
 <!-- 網站有正式網址後，把 og:image 改成完整網址，例如 https://你的網域/images/v_ink.webp -->
 <meta property="og:image" content="images/v_ink.webp">
 <link rel="icon" href="images/icon.png" type="image/png">
-<link rel="preload" href="fonts/ming.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css">
+<link rel="preload" href="fonts/ming.woff2?v=4" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=4">
 <script>
 (function (d) { // 先決定要不要動，畫面才不會閃
   var m = null, seen = true;
@@ -27,6 +27,7 @@
 })(document.documentElement);
 </script>
 <script src="js/fx.js" defer blocking="render"></script>
+<script src="js/embed.js" defer></script>
 <script src="js/sfx-data.js" defer></script>
 </head>
 <body id="top">
@@ -42,7 +43,6 @@
         <li><a href="music.html">音樂</a></li>
         <li><a href="community.html" aria-current="page">社群</a></li>
         <li><a href="contact.html">合作</a></li>
-        <li><a href="sitemap.html">網站導覽</a></li>
       </ul>
     </nav>
   </div>
@@ -53,8 +53,6 @@
     <div class="art" aria-hidden="true">
       <img class="a-splat p6" src="images/fx/splat1.webp" srcset="images/fx/splat1-sm.webp 520w, images/fx/splat1.webp 900w" sizes="(max-width: 40em) 260px, 900px" alt="" data-z="0.16" data-depth="10" loading="lazy">
       <span class="ghosts gs3" data-z=".16" data-depth="12"><b>星冉</b><b>星冉</b></span>
-      <img class="a-chain n5" src="images/fx/chain.webp" alt="" data-z="0.1" data-depth="14" loading="lazy">
-      <img class="a-hand h6" src="images/fx/hand.webp" srcset="images/fx/hand-sm.webp 480w, images/fx/hand.webp 900w" sizes="(max-width: 40em) 240px, 900px" alt="" data-z="-0.08" data-depth="14" loading="lazy">
     </div>
     <div class="wrap community-top">
       <div>
@@ -85,28 +83,38 @@
   </section>
   <section class="members" aria-labelledby="members-title">
     <div class="wrap">
-      <div>
-        <img src="images/member-logo.webp" alt="" width="478" height="251" loading="lazy">
-        <h2 id="members-title">大染缸頻道會員</h2>
-        <p>加入會員即可解鎖會員專屬影片、直播留檔，搶先看新內容及刷優越感。</p>
-        <p><a class="button button-hot" href="https://www.youtube.com/channel/UCepLhQc1AXYf8VScq4RhKOA/join" target="_blank" rel="noopener" title="另開新視窗">查看會員福利<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></p>
+      <div class="screening">
+        <div class="screen">
+          <a class="screen-play" data-video="PsU6G645k7M" data-title="加入大染缸頻道會員" href="https://www.youtube.com/watch?v=PsU6G645k7M" target="_blank" rel="noopener"><img src="images/m_join.webp" alt="" width="1280" height="720" loading="lazy"><span class="play"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>播放影片<span class="sr">：加入大染缸頻道會員，片長 1 分 23 秒</span></span></a>
+        </div>
+        <div class="screening-text">
+          <h2 id="members-title"><span class="nb">大染缸</span><span class="nb">頻道會員</span></h2>
+          <p>加入會員即可解鎖會員專屬影片、直播留檔，搶先看新內容及刷優越感。</p>
+          <p><a class="button button-hot" href="https://www.youtube.com/channel/UCepLhQc1AXYf8VScq4RhKOA/join" target="_blank" rel="noopener" title="另開新視窗">查看會員福利<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></p>
+        </div>
       </div>
-      <div>
-        <h3 id="member-videos">會員專屬影片</h3>
-        <ul class="plain-list">
-          <li><a href="https://www.youtube.com/watch?v=HKQEw5NYupI" target="_blank" rel="noopener" title="另開新視窗">大染缸【耳濡目染】<span lang="en">Demo</span><svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
-          <li><a href="https://www.youtube.com/watch?v=qsxZdpn89oQ" target="_blank" rel="noopener" title="另開新視窗">母親節快樂【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
-          <li><a href="https://www.youtube.com/watch?v=7iQ92Xu4FRg" target="_blank" rel="noopener" title="另開新視窗">那麼【大染缸】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
-          <li><a href="https://www.youtube.com/watch?v=GFPzUGffg5E" target="_blank" rel="noopener" title="另開新視窗">夢女圈炎上全暴怒精華【染缸會員】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
-          <li><a href="https://www.youtube.com/watch?v=n8Bop44lfps" target="_blank" rel="noopener" title="另開新視窗">小學生<span lang="en">Reaction</span>片段 完整版【染缸會員】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
-          <li><a href="https://www.youtube.com/watch?v=C58XvrwGETw" target="_blank" rel="noopener" title="另開新視窗">2025 染缸二創繪圖大賽【直播留檔】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
-          <li><a href="https://www.youtube.com/watch?v=NN9PHn0nTt0" target="_blank" rel="noopener" title="另開新視窗">放了一個飛屁炸爽感覺像是威利旺卡【直播留檔】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
-          <li><a href="https://www.youtube.com/watch?v=4dlMSji5E4I" target="_blank" rel="noopener" title="另開新視窗">回應夢圈炎上事件 + <span lang="en">Call in</span>【直播留檔】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
-          <li><a href="https://www.youtube.com/watch?v=_hRIzc-8Rw4" target="_blank" rel="noopener" title="另開新視窗">兩萬訂閱大戰AI【直播留檔】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
-          <li><a href="https://www.youtube.com/watch?v=anr3FJkJ6Mw" target="_blank" rel="noopener" title="另開新視窗">銀閃俠事件淺談【直播留檔】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
-          <li><a href="https://www.youtube.com/watch?v=2VidTI-rbJo" target="_blank" rel="noopener" title="另開新視窗">染缸二創大賽評選【直播留檔】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
-          <li><a href="https://www.youtube.com/watch?v=MYR0Dg9X0kg" target="_blank" rel="noopener" title="另開新視窗">一萬訂閱屁話直播【直播留檔】<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
-        </ul>
+      <h3 id="member-videos">會員專屬影片</h3>
+      <ul class="tickets">
+        <li><a class="ticket" href="https://www.youtube.com/watch?v=HKQEw5NYupI" target="_blank" rel="noopener" title="另開新視窗"><img src="images/m_HKQEw5NYupI.webp" alt="" width="800" height="450" loading="lazy"><span class="ticket-text"><b>大染缸【耳濡目染】<span lang="en">Demo</span><svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></b><span class="stub">會員限定</span></span></a></li>
+        <li><a class="ticket" href="https://www.youtube.com/watch?v=qsxZdpn89oQ" target="_blank" rel="noopener" title="另開新視窗"><img src="images/m_qsxZdpn89oQ.webp" alt="" width="800" height="450" loading="lazy"><span class="ticket-text"><b>母親節快樂<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></b><span class="stub">會員限定</span></span></a></li>
+        <li><a class="ticket" href="https://www.youtube.com/watch?v=7iQ92Xu4FRg" target="_blank" rel="noopener" title="另開新視窗"><img src="images/m_7iQ92Xu4FRg.webp" alt="" width="800" height="450" loading="lazy"><span class="ticket-text"><b>那麼<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></b><span class="stub">會員限定</span></span></a></li>
+        <li><a class="ticket" href="https://www.youtube.com/watch?v=GFPzUGffg5E" target="_blank" rel="noopener" title="另開新視窗"><img src="images/m_GFPzUGffg5E.webp" alt="" width="800" height="450" loading="lazy"><span class="ticket-text"><b>夢女圈炎上全暴怒精華<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></b><span class="stub">會員限定</span></span></a></li>
+        <li><a class="ticket" href="https://www.youtube.com/watch?v=n8Bop44lfps" target="_blank" rel="noopener" title="另開新視窗"><img src="images/m_n8Bop44lfps.webp" alt="" width="800" height="450" loading="lazy"><span class="ticket-text"><b>小學生<span lang="en">Reaction</span>片段 完整版<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></b><span class="stub">會員限定</span></span></a></li>
+      </ul>
+      <div class="lives">
+        <img src="images/m_live.webp" alt="" width="1100" height="619" loading="lazy">
+        <div>
+          <h3 id="member-lives">直播留檔</h3>
+          <ul>
+            <li><a class="live-link" href="https://www.youtube.com/watch?v=C58XvrwGETw" target="_blank" rel="noopener" title="另開新視窗">2025 染缸二創繪圖大賽<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
+            <li><a class="live-link" href="https://www.youtube.com/watch?v=NN9PHn0nTt0" target="_blank" rel="noopener" title="另開新視窗">放了一個飛屁炸爽感覺像是威利旺卡<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
+            <li><a class="live-link" href="https://www.youtube.com/watch?v=4dlMSji5E4I" target="_blank" rel="noopener" title="另開新視窗">回應夢圈炎上事件 + <span lang="en">Call in</span><svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
+            <li><a class="live-link" href="https://www.youtube.com/watch?v=_hRIzc-8Rw4" target="_blank" rel="noopener" title="另開新視窗">兩萬訂閱大戰AI<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
+            <li><a class="live-link" href="https://www.youtube.com/watch?v=anr3FJkJ6Mw" target="_blank" rel="noopener" title="另開新視窗">銀閃俠事件淺談<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
+            <li><a class="live-link" href="https://www.youtube.com/watch?v=2VidTI-rbJo" target="_blank" rel="noopener" title="另開新視窗">染缸二創大賽評選<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
+            <li><a class="live-link" href="https://www.youtube.com/watch?v=MYR0Dg9X0kg" target="_blank" rel="noopener" title="另開新視窗">一萬訂閱屁話直播<svg class="ext" aria-hidden="true" focusable="false" viewBox="0 0 16 16"><path d="M6 3H3v10h10v-3M9 2h5v5M14 2 7.5 8.5"/></svg></a></li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
@@ -116,7 +124,7 @@
   <div class="wrap">
     <p class="footer-name">大染缸 <span lang="en">ZWaniMusic</span></p>
     <p>製作動畫＆音樂的工作室</p>
-    <p>合作信箱：<a href="mailto:darangang.work@gmail.com" title="寄信到合作信箱">darangang.work@gmail.com</a></p>
+    <p>合作信箱：<a href="mailto:zw@asdtw.org" title="寄信到合作信箱">zw@asdtw.org</a></p>
     <ul>
       <li><a href="sitemap.html">網站導覽</a></li>
       <li><a href="accessibility.html">無障礙聲明</a></li>
