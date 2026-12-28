@@ -4,7 +4,8 @@
   'use strict';
   var Q = window.QUIZ, box = document.getElementById('quiz'), view = document.getElementById('view-game'), round = [], at = 0, lastRound = [], log = [];
   var SND = window.Sound || { play: function () {} };
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var calm = document.documentElement.classList.contains('calm');
+  document.addEventListener('dye-motion', function () { calm = document.documentElement.classList.contains('calm'); });
   if (!Q || !box) return;
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }

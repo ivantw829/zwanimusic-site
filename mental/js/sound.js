@@ -3,8 +3,9 @@ window.Sound = (function () {
   'use strict';
   var CFG = (window.SITE && SITE.sound) || {}, AC = window.AudioContext || window.webkitAudioContext;
   var btn = document.getElementById('sound'), on = CFG.on !== false, ctx = null, out = null, bank = {}, ready = null, bed = null;
-  try { var saved = localStorage.getItem('sound'); if (saved) on = saved === '1'; } catch (e) {}
-  function paint() { btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', '音效'); }
+  /* 和官網共用同一個設定（dye-sound）；sound 是這個專題早期的舊設定 */
+  try { var saved = localStorage.getItem('dye-sound'), old = localStorage.getItem('sound'); if (saved) on = saved !== 'off'; else if (old) on = old === '1'; } catch (e) {}
+  function paint() { btn.textContent = '音效：' + (on ? '開' : '關'); btn.dataset.on = on; }
   if (!AC || !window.SFX) { btn.hidden = true; return { play: function () {}, intro: function () {}, drip: function () {} }; }
 
   function bytes(b64) { var s = atob(b64), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; }
@@ -54,7 +55,7 @@ window.Sound = (function () {
   }
   addEventListener('pointerup', first, true); addEventListener('keydown', first, true);
   btn.addEventListener('click', function () {
-    on = !on; paint(); try { localStorage.setItem('sound', on ? '1' : '0'); } catch (e) {}
+    on = !on; paint(); try { localStorage.setItem('dye-sound', on ? 'on' : 'off'); } catch (e) {}
     if (on) { start(); play('intro'); } else if (ctx) ctx.suspend();
   });
   document.addEventListener('visibilitychange', function () { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (on) ctx.resume(); });

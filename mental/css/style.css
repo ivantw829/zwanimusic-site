@@ -51,17 +51,17 @@ html:not(.js) #loader{display:none}
 .bar a:hover,.bar a[aria-current]{color:var(--paper)}
 .bar a::after{content:"";position:absolute;left:8px;right:8px;bottom:1px;height:3px;background:var(--orange);clip-path:polygon(0 35%,18% 10%,47% 30%,80% 0,100% 40%,97% 80%,60% 70%,33% 100%,4% 75%);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.3,.9,.3,1)}
 .bar a[aria-current]::after{transform:none}
-/* 返回官網：放左上角，和右上角的音效對稱 */
+/* 返回官網：放左上角，和右上角的開關對稱 */
 .bar .back{position:absolute;left:calc(var(--gut) - 8px);display:flex;align-items:center;gap:7px;padding:10px 8px;font:400 13px/1 var(--sans);letter-spacing:0;text-indent:0}
 .bar .back::after{content:none}
 .back svg{width:17px;transition:transform .25s}
 .back:hover svg{transform:translateX(-3px)}
-#sound{position:absolute;right:calc(var(--gut) - 8px);all:unset;position:absolute;right:calc(var(--gut) - 8px);display:flex;align-items:center;gap:6px;padding:10px 8px;font:400 13px/1 var(--sans);color:#a59d92;cursor:pointer;transition:color .2s}
-#sound:hover{color:var(--paper)}
-#sound:focus-visible{outline:2px solid var(--amber)}
-#sound svg{width:19px}
-#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
-#sound[aria-pressed=false] span{text-decoration:line-through}
+/* 音效和動畫開關：和官網右上角同一套外觀 */
+.fx-controls{position:absolute;right:calc(var(--gut) - 10px);display:flex;gap:.2em}
+.fx-controls button{min-height:3.15em;padding:.25em .75em;border:0;background:none;color:#ddd7cf;font:400 .824em/1.6 var(--sans);white-space:nowrap;cursor:pointer}
+.fx-controls button::before{content:"";display:inline-block;width:.625em;height:.625em;margin-right:.5em;border-radius:50%;border:.125em solid currentColor}
+.fx-controls button[data-on="true"]::before{background:var(--orange);border-color:var(--orange);box-shadow:0 0 .75em var(--orange)}
+.fx-controls button:hover{color:var(--amber);text-decoration:underline;text-underline-offset:.3em}
 
 /* ───── 換頁：撕開的膠卷條加一道漏光 ───── */
 #cut{position:fixed;inset:0;z-index:45;overflow:hidden;pointer-events:none;visibility:hidden}
@@ -364,13 +364,12 @@ html:not(.js) #loader{display:none}
 @media (max-width:1100px){.about-art{opacity:.24}}
 @media (max-width:760px){
   html{font-size:16px}
-  :root{--bar:50px}
-  .bar{justify-content:flex-start;padding-left:calc(var(--gut) - 6px);gap:20px}
+  /* 手機分兩排：上排返回官網和開關，下排分頁 */
+  :root{--bar:96px}
+  .bar{align-items:flex-end;justify-content:space-between;padding:0 calc(var(--gut) - 6px) 4px;gap:0}
+  .fx-controls{top:2px;right:calc(var(--gut) - 12px)}.fx-controls button{font-size:.875em}
   .bar a{font-size:16.5px}
-  /* 手機只留箭頭，排在分頁前面 */
-  .bar .back{position:relative;left:auto;flex:none;margin-right:-8px;padding:13px 6px 13px 0}.back svg{width:20px}
-  .back span,#sound span{display:none}
-  .bar{gap:15px}.bar .back{margin-right:-5px}
+  .bar .back{top:2px;left:calc(var(--gut) - 6px);min-height:44px}
   .title h1{flex-direction:column;font-size:min(13vw,84px)}
   .title{padding-top:70px;padding-bottom:52px}
   .ghost{font-size:13vw}.g1{left:-6%}.g2{right:-6%;bottom:-8px}
@@ -402,9 +401,8 @@ html:not(.js) #loader{display:none}
   .bub{padding:32px 34px}
   .opt{padding:24px 36px;min-height:96px}.opts{gap:14px}.game-art{opacity:.34}.game-art .q5{display:none}.level b{font-size:18px}.done .game-art{opacity:.08}.sheet{padding:24px 16px;margin:0 -8px}.r-map{grid-template-columns:repeat(5,1fr)}.r-opts li{padding:11px 12px;gap:11px}.r-opts em{max-width:4.6em;text-align:right}.game-art .q2{width:560px}.stars svg{width:26px;height:26px}.verdict{padding:20px 18px 24px}
 }
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important;animation-delay:0s!important}
-  .spin use{opacity:.9}.float{display:none}
-  .slam{display:none}
-}
-@media (max-width:360px){.tools{margin-top:14px}.bar{gap:7px}.bar a{font-size:15px}.bar a:not(.back){padding-inline:4px}.bar .back{margin-right:0}}
+/* 動畫關閉：訪客按了開關，或裝置設定了減少動態效果 */
+.calm *,.calm *::before,.calm *::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important;animation-delay:0s!important}
+.calm .spin use{opacity:.9}
+.calm .float,.calm .slam{display:none}
+@media (max-width:360px){.tools{margin-top:14px}.bar a{font-size:15px}.bar a:not(.back){padding-inline:4px}.fx-controls button{padding-inline:.4em}}

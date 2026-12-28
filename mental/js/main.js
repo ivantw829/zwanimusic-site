@@ -3,7 +3,21 @@
   var root = document.documentElement, $ = function (s, p) { return (p || document).querySelector(s); };
   var SITE = window.SITE, LIB = window.STORIES || [];
   var SND = window.Sound || { play: function () {}, intro: function () {} };
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var calm = document.documentElement.classList.contains('calm');
+  document.addEventListener('dye-motion', function () { calm = document.documentElement.classList.contains('calm'); });
+
+  /* ── 動畫開關：外觀和設定都跟官網一致，關掉後裝飾動態全部停下 ── */
+  (function () {
+    var b = $('#motion');
+    function paint() { b.textContent = '動畫：' + (calm ? '關' : '開'); b.dataset.on = !calm; }
+    b.addEventListener('click', function () {
+      root.classList.toggle('calm', !calm);
+      try { localStorage.setItem('dye-motion', calm ? 'on' : 'off'); } catch (e) {}
+      document.dispatchEvent(new Event('dye-motion')); paint();
+      if (!calm) SND.play('intro');
+    });
+    paint();
+  })();
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -114,7 +128,7 @@
       if (rest) y = scrollY;
       draw(); raf = rest ? 0 : requestAnimationFrame(step);
     }
-    function wake() { if (!raf && current !== 'stories') raf = requestAnimationFrame(step); }
+    function wake() { if (!calm && !raf && current !== 'stories') raf = requestAnimationFrame(step); }
     function measure() {
       if (calm) return;
       var vh = innerHeight;
@@ -128,10 +142,12 @@
       });
       y = scrollY; draw();
     }
-    if (!calm) {
-      addEventListener('scroll', wake, { passive: true }); addEventListener('resize', measure); addEventListener('load', measure);
-      if (matchMedia('(pointer:fine)').matches) addEventListener('pointermove', function (e) { if (current !== 'home') return; tx = .5 - e.clientX / innerWidth; ty = .5 - e.clientY / innerHeight; wake(); });
-    }
+    addEventListener('scroll', wake, { passive: true }); addEventListener('resize', measure); addEventListener('load', measure);
+    if (matchMedia('(pointer:fine)').matches) addEventListener('pointermove', function (e) { if (current !== 'home') return; tx = .5 - e.clientX / innerWidth; ty = .5 - e.clientY / innerHeight; wake(); });
+    document.addEventListener('dye-motion', function () {
+      cancelAnimationFrame(raf); raf = 0; tx = ty = mx = my = 0;
+      if (calm) items.forEach(function (o) { o.n.style.translate = 'none'; }); else measure();
+    });
     return { measure: measure };
   })();
 
@@ -147,7 +163,7 @@
   }
   shuffled(LIB).slice(0, 3).forEach(function (s, i) { var n = slot(s, i); shown.push(n); slots.append(n); });
   function advance() {
-    if (document.hidden || current !== 'home' || shown.length < 3) return;
+    if (calm || document.hidden || current !== 'home' || shown.length < 3) return;
     var next = slot(pick(), 2); next.classList.add('new'); slots.append(next);
     var top = shown.shift(); shown.push(next);
     next.getBoundingClientRect();
@@ -224,21 +240,23 @@
 
   /* ── 投稿頁背景：遠、中、近三層，隨捲動用不同速度錯開，超出畫面就從另一端接回來 ── */
   (function () {
-    var f = $('#float'), list = [], y = 0, last = 0;
-    if (calm) return;
+    var f = $('#float'), list = [], y = 0, last = 0, on = false;
     function add(src, w, x, z, up, blur, op, rot, gap) {
       var im = el('img'); im.src = 'assets/' + src; im.alt = '';
       im.style.cssText = 'width:' + w + 'px;left:' + x + ';opacity:' + op + (blur ? ';filter:blur(' + blur + 'px)' : '');
       f.append(im); list.push({ n: im, w: w, z: z, up: up, rot: rot, gap: gap || 0, y: rand(0, 1), s: rand(0, 6) });
     }
-    var m = innerWidth < 761 ? .62 : 1, i;
-    add('peony.webp', 680 * m, '-14%', .16, 0, 0, .42, 20, 900); add('column.webp', 300 * m, '64%', .1, 0, 0, .16, 0, 700);
-    add('ribbon1.webp', 860 * m, '62%', .34, 0, 0, .5, 200, 1200); add('ribbon2.webp', 720 * m, '-20%', .5, 0, 0, .42, 12, 1700); add('thorn.webp', 620 * m, '66%', .72, 0, 0, .5, 100, 1500);
-    list[0].y = .3; list[1].y = .05; list[2].y = .02; list[3].y = .5; list[4].y = .55;
-    for (i = 0; i < 6; i++) add('bubble.webp', rand(18, 44), rand(2, 96) + '%', .22, rand(5, 11), .5, .55, 0);
-    for (i = 0; i < 4; i++) add(i % 2 ? 'orb2.webp' : 'bubble.webp', rand(70, 120) * m, rand(-2, 94) + '%', .55, rand(10, 18), 0, .75, 0);
-    add('orb2.webp', 250 * m, '-7%', 1.35, 22, 5, .7, 0, 500); add('bubble.webp', 300 * m, '88%', 1.55, 26, 6, .65, 0, 900);
+    function fill() {
+      var m = innerWidth < 761 ? .62 : 1, i;
+      add('peony.webp', 680 * m, '-14%', .16, 0, 0, .42, 20, 900); add('column.webp', 300 * m, '64%', .1, 0, 0, .16, 0, 700);
+      add('ribbon1.webp', 860 * m, '62%', .34, 0, 0, .5, 200, 1200); add('ribbon2.webp', 720 * m, '-20%', .5, 0, 0, .42, 12, 1700); add('thorn.webp', 620 * m, '66%', .72, 0, 0, .5, 100, 1500);
+      list[0].y = .3; list[1].y = .05; list[2].y = .02; list[3].y = .5; list[4].y = .55;
+      for (i = 0; i < 6; i++) add('bubble.webp', rand(18, 44), rand(2, 96) + '%', .22, rand(5, 11), .5, .55, 0);
+      for (i = 0; i < 4; i++) add(i % 2 ? 'orb2.webp' : 'bubble.webp', rand(70, 120) * m, rand(-2, 94) + '%', .55, rand(10, 18), 0, .75, 0);
+      add('orb2.webp', 250 * m, '-7%', 1.35, 22, 5, .7, 0, 500); add('bubble.webp', 300 * m, '88%', 1.55, 26, 6, .65, 0, 900);
+    }
     function tick(t) {
+      if (calm) { on = false; last = 0; return; }
       requestAnimationFrame(tick);
       if (current !== 'stories' || document.hidden) { last = 0; return; }
       var dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t; if (!dt) y = scrollY;
@@ -249,7 +267,8 @@
         o.n.style.transform = 'translate3d(' + (o.up ? Math.sin(t / 2600 + o.s) * 14 : 0).toFixed(1) + 'px,' + at.toFixed(1) + 'px,0) rotate(' + o.rot + 'deg)';
       });
     }
-    requestAnimationFrame(tick);
+    function run() { if (calm || on) return; if (!list.length) fill(); on = true; requestAnimationFrame(tick); }
+    document.addEventListener('dye-motion', run); run();
   })();
 
   /* 先把圖解碼好，第一次換頁才不會卡 */
