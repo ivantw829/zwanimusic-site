@@ -456,7 +456,12 @@ main section { position: relative; }
 .stub { align-self: stretch; display: grid; place-items: center; padding: .5em .375em; border-left: .1875em dashed #6d8fc4; background: #0f4fd0; color: #fff; writing-mode: vertical-rl; font-size: .875em; font-weight: 700; letter-spacing: .15em; }
 .ticket:hover { background: #0a1630; color: #fff; }
 /* 直播留檔：一張圖，其餘只有字 */
-.lives { display: grid; gap: 2em; margin-top: 4em; } .lives img { width: 100%; height: auto; }
+.lives { position: relative; isolation: isolate; display: grid; gap: 2em; margin-top: 4em; } .lives > img { width: 100%; height: auto; }
+/* 直播留檔後面的顏料飛濺：藍的在右下空白處，橘的從照片左上角露出來，都避開文字 */
+.lives-ink { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.lives-ink img { position: absolute; max-width: none; height: auto; }
+.lives-ink img:first-child { width: 15em; right: -6em; bottom: -7.5em; filter: hue-rotate(185deg) saturate(1.4); }
+.lives-ink img:last-child { width: 13em; left: -5em; top: -5.5em; }
 .lives h3 { margin: 0 0 1em; }
 .lives ul { list-style: none; margin: 0; padding: 0; }
 .live-link { display: block; padding: .375em 0; color: var(--paper); font-family: var(--ming); font-weight: 900; font-size: 1.25em; line-height: 1.45; text-decoration: none; }
@@ -706,6 +711,9 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
   .platforms a, .listen-card, .gate { border-color: LinkText; }
   .slider input { -webkit-appearance: auto; appearance: auto; }
 }
+
+@media (min-width: 62em) { .lives-ink img:first-child { width: 34em; right: -14em; bottom: -9em; } .lives-ink img:last-child { width: 24em; left: -11em; top: -7em; } }
+@media (forced-colors: active) { .lives-ink { display: none; } }
 
 /* ---------- 手機 ---------- */
 /* 主選單固定在畫面底部，拇指按得到。只有夠高的螢幕才固定；橫拿或把字放很大時，選單留在頁首 */
