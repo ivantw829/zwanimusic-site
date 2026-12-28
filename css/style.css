@@ -393,7 +393,6 @@ main section { position: relative; }
 .orbit-pad button::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-hud); background: #1c5fd0; } .orbit-pad button:hover { color: #01102b; } .orbit-pad button:hover::before { background: #cfe4ff; }
 .orbit canvas, .orbit-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .orbit.live .orbit-still { visibility: hidden; }
-.void h1 { pointer-events: none; position: absolute; left: 0; right: 0; bottom: .4em; margin: 0; font-size: 4em; text-align: center; letter-spacing: .3em; text-indent: .3em; text-shadow: 0 0 .5em #1c6fe0, 0 0 .15em #01030a; }
 [data-theme="void"] .site-header .wrap { max-width: none; padding-top: 1em; }
 [data-theme="void"] .fx-controls { background: rgba(1, 3, 10, .75); }
 
@@ -582,7 +581,6 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
   .album-hero .listen { gap: .75em; } .album-hero .listen-card { --p: .8; --cy: 33%; } .album-hero .listen-card .ico { width: 2.125em; height: 2.125em; } .album-hero .listen-text { left: 1.125em; bottom: .5em; font-size: .9375em; } .album-hero .listen-text b { font-size: 1.1875em; white-space: nowrap; } .album-hero .listen-card .ext { left: calc(var(--p) * 100% - 1.5em); top: .625em; width: .875em; height: .875em; }
   .tracks h2, .mvs h2, .finish h2, .gates h2 { font-size: 3.5em; }
   .gate-ink { grid-template-columns: 20em 1fr; } .gate b { font-size: 5.5em; } .gate-void { min-height: 24em; } .gate-void b { font-size: 9em; }
-  .void h1 { font-size: 7em; }
   .community-top { grid-template-columns: 1fr 1.1fr; } .community h1 { font-size: 5em; } .platforms { gap: 1.5em 1.125em; } .platforms a { width: 9.25em; } .platforms .ico { width: 4em; height: 4em; } .motion .platforms li:nth-child(2n), .platforms li:nth-child(2n) { margin-top: 2em; }
   .contact .wrap { grid-template-columns: 1fr 1.2fr; gap: 5em; }
   .screening { grid-template-columns: 1.7fr 1fr; gap: 4.5em; } .screening-text h2 { font-size: 3.25em; } .members h3 { margin-top: 2.5em; font-size: 2.25em; }
