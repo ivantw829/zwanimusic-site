@@ -107,6 +107,35 @@
       for (i = 0; i < 34; i++) { var a = .12 + Math.pow(Math.random(), 1.6) * 2.7; noise(t + a, rand(.015, .06), 'bandpass', rand(900, 4200), 500, .5 * Math.exp(-a * .9), 2.5); } // 碎片
       for (i = 0; i < 16; i++) drip(rand(.4, 1), 1 + i * rand(.09, .17)); // 糖漿落下來
     },
+    acid: function (t) { // 強酸腐蝕 7.9 秒：滋滋聲越來越兇、冒泡、金屬被溶軟的呻吟，最後整個塌掉、戛然而止
+      var len = 7.88, i, a, rate = ctx.sampleRate, b = ctx.createBuffer(2, rate * 3, rate);
+      for (var ch = 0; ch < 2; ch++) { var d = b.getChannelData(ch), e = 0, slow = 0; for (i = 0; i < d.length; i++) { if (Math.random() < 260 / rate) e = Math.max(e, Math.pow(Math.random(), 3)); e *= 1 - 330 / rate; slow += (Math.random() - .5 - slow) * .0007; d[i] = (Math.random() * 2 - 1) * (.16 + slow * 6 * .16 + e * .95); } } // 油炸般的爆裂聲
+      [[3800, .42, 1], [1500, .26, .62]].forEach(function (v) {
+        var s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; s.loop = true; s.playbackRate.setValueAtTime(v[2], t); s.playbackRate.linearRampToValueAtTime(v[2] * 1.25, t + len); f.type = 'bandpass'; f.Q.value = .5; f.frequency.setValueAtTime(v[0] * 1.5, t); f.frequency.exponentialRampToValueAtTime(v[0] * .8, t + len);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v[1] * .5, t + .7); g.gain.linearRampToValueAtTime(v[1] * 1.5, t + 5); g.gain.linearRampToValueAtTime(v[1] * 2.1, t + len - .25); g.gain.linearRampToValueAtTime(0, t + len); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random() * 2); s.stop(t + len);
+      });
+      for (i = 0; i < 64; i++) { a = .3 + Math.pow(Math.random(), .75) * 7; drip(rand(.25, 1.1), a); } // 冒泡
+      [[41, 27], [61.7, 40]].forEach(function (f) { var o = ctx.createOscillator(), l = ctx.createOscillator(), dep = ctx.createGain(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f[0], t); o.frequency.exponentialRampToValueAtTime(f[1], t + len); l.frequency.setValueAtTime(3, t); l.frequency.linearRampToValueAtTime(11, t + len); dep.gain.value = 130; lp.type = 'lowpass'; lp.Q.value = 5; lp.frequency.value = 230; l.connect(dep); dep.connect(lp.frequency); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.15, t + 2.5); g.gain.linearRampToValueAtTime(.30, t + len - .2); g.gain.linearRampToValueAtTime(0, t + len); o.connect(lp); lp.connect(g); g.connect(out); [o, l].forEach(function (n) { n.start(t); n.stop(t + len); }); });
+      for (i = 0; i < 9; i++) { a = 1 + i * .68 + rand(0, .3); var p = rand(170, 420); tone(t + a, rand(.35, .8), p, p * rand(.35, .6), .05 + i * .006, 'sawtooth'); noise(t + a, .3, 'bandpass', p * 4, p * 1.5, .12, 7); } // 呻吟
+      noise(t + len - 1.3, 1.28, 'lowpass', 2600, 60, .55); tone(t + len - 1.25, 1.22, 128, 22, .5); swell(t + len - 1.1, 1.08, 240, 3400, .42);
+    },
+    trip: function (t) { // 迷幻復原 8.4 秒：一滴落進黑暗、和弦慢慢旋開、反轉的風聲、亂跳的鈴，最後安穩落地
+      var i, len = 8.3, bus = ctx.createGain(), lp = ctx.createBiquadFilter(), echo = ctx.createDelay(1), back = ctx.createGain(), wet = ctx.createGain(), pan = ctx.createStereoPanner && ctx.createStereoPanner(), keep = out;
+      echo.delayTime.value = .29; back.gain.value = .5; wet.gain.value = .55; echo.connect(back); back.connect(echo); echo.connect(wet); wet.connect(keep);
+      tone(t, .6, 2300, 420, .05); // 墜落
+      var bells = ctx.createGain(); bells.connect(keep); bells.connect(echo); out = bells; // 這一段的聲音都帶回音
+      tone(t + .62, 1.1, 190, 46, .85); drip(1.3, .62); drip(.8, .76); drip(.5, .95);
+      [1.5, 2.45, 3.5].forEach(function (a, n) { swell(t + a, 1, 260 + n * 120, 4200, .16 + n * .05); });
+      for (i = 0; i < 30; i++) { var at = 1.2 + i * .2 + rand(0, .09), f = [587.3, 740, 880, 1108.7, 1318.5, 1480, 1760][Math.floor(rand(0, 7))]; tone(t + at, 1.2, f, f * .997, .035); tone(t + at, .5, f * 2.01, f * 2, .012); }
+      noise(t + 4.1, 2.6, 'bandpass', 5200, 380, .26, .9); tone(t + 4.1, 1.5, 98, 36, .55); // 網頁長回來的那道浪
+      [1174.7, 1480, 1760, 2349.3].forEach(function (f, n) { tone(t + 7 + n * .09, 1.2, f, f * .999, .07); }); drip(.7, 7.35);
+      out = keep;
+      lp.type = 'lowpass'; lp.Q.value = 7; lp.frequency.setValueAtTime(160, t); lp.frequency.exponentialRampToValueAtTime(2600, t + 3); lp.frequency.exponentialRampToValueAtTime(700, t + 4.1); lp.frequency.exponentialRampToValueAtTime(4200, t + 6); lp.frequency.exponentialRampToValueAtTime(500, t + len);
+      bus.gain.setValueAtTime(.0001, t + .7); bus.gain.exponentialRampToValueAtTime(.075, t + 2.8); bus.gain.linearRampToValueAtTime(.095, t + 5.6); bus.gain.linearRampToValueAtTime(0, t + len); bus.connect(lp); lp.connect(echo);
+      if (pan) { var l = ctx.createOscillator(), dp = ctx.createGain(); l.frequency.setValueAtTime(.35, t); l.frequency.linearRampToValueAtTime(1.1, t + 5); dp.gain.value = .75; l.connect(dp); dp.connect(pan.pan); l.start(t); l.stop(t + len); lp.connect(pan); pan.connect(keep); } else lp.connect(keep);
+      [73.4, 146.8, 220, 277.2, 329.6, 440, 554.4].forEach(function (f, n) { [-7, 7].forEach(function (c) { var o = ctx.createOscillator(), v = ctx.createOscillator(), dv = ctx.createGain(); o.type = n % 2 ? 'sawtooth' : 'triangle'; o.detune.value = c; o.frequency.setValueAtTime(f * .5, t + .7); o.frequency.exponentialRampToValueAtTime(f, t + 2.9 + n * .1); v.frequency.value = 4.2 + n * .3; dv.gain.setValueAtTime(0, t); dv.gain.linearRampToValueAtTime(34, t + 4); dv.gain.linearRampToValueAtTime(0, t + 7); v.connect(dv); dv.connect(o.detune); o.connect(bus); [o, v].forEach(function (x) { x.start(t + .7); x.stop(t + len); }); }); });
+      setTimeout(function () { back.gain.value = 0; }, (len + 2.5) * 1000);
+    },
     ping: function (t) { [0, .21, .42].forEach(function (d, i) { tone(t + d, .5, 1480, 1460, .13 / (i * 1.8 + 1)); tone(t + d, .3, 2960, 2920, .035 / (i + 1)); }); tone(t, .5, 90, 55, .4); },
     servo: function (t) { tone(t, .2, 190, 340, .07, 'sawtooth'); tone(t + .2, .12, 340, 210, .05, 'sawtooth'); noise(t, .02, 'highpass', 3000, 2000, .25); noise(t + .3, .025, 'bandpass', 1800, 900, .3, 2); },
     zoom: function (t) { swell(t, .28, 260, 1500, .2); tone(t, .26, 220, 520, .09); },
@@ -122,7 +151,13 @@
     s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + len);
   }
   function touched() { return !navigator.userActivation || navigator.userActivation.hasBeenActive; } // 訪客還沒點過頁面時，瀏覽器不准出聲
-  function synth(name, k) { if (touched() && wake()) SYNTH[name](ctx.currentTime + .01, k || 1); }
+  var LONG = { nuke: 1, acid: 1, trip: 1 }, lately = []; // 長的音效各走一條音軌，中途可以收掉
+  function synth(name, k) {
+    if (!touched() || !wake()) return;
+    var keep = out; if (LONG[name]) { out = ctx.createGain(); out.connect(keep); lately.push(out); if (lately.length > 3) lately.shift(); }
+    SYNTH[name](ctx.currentTime + .01, k || 1); out = keep;
+  }
+  function hush() { lately.splice(0).forEach(function (g) { g.gain.setTargetAtTime(0, ctx.currentTime, .04); setTimeout(function () { g.disconnect(); }, 400); }); }
 
   /* 跟著轉速變化的持續聲：wind 光碟盒甩動的風聲，orbit 星球的低鳴。v 是 0 到 1，停下來就沒有聲音 */
   var hums = {};
@@ -338,7 +373,7 @@
   window.Dye = {
     page: function (sel, start) { var job = { sel: sel, start: start }; jobs.push(job); run(job); },
     moving: function () { return motion; },
-    sfx: synth, hum: hum, burst: burst
+    sfx: synth, hush: hush, hum: hum, burst: burst
   };
 
   function visit(link) {

@@ -1,7 +1,8 @@
-// 社群頁彩蛋：點星冉會哭，連點會越哭越兇，停手一下就恢復；連點到第十下，她會爆成藍色糖漿（js/syrup.js）。純裝飾，不影響任何內容。
+// 社群頁彩蛋：點星冉會哭，連點會越哭越兇，停手一下就恢復；連點到第十下，她會爆成藍色糖漿（js/syrup.js）；連爆三次會變成強酸把整頁吃掉（js/acid.js）。純裝飾，不影響任何內容。
 (function () {
   'use strict';
   Dye.page('.community .star', function (el) {
+    if (window.Syrup && Syrup.gone()) { el.style.visibility = 'hidden'; return; } // 已經被溶掉，重新整理網頁才會回來
     var calm = { src: 'images/star.webp', set: 'images/star-sm.webp 800w, images/star.webp 1400w' };
     var sad = { src: 'images/cry.webp', set: 'images/cry-sm.webp 800w, images/cry.webp 1400w' };
     var LIMIT = 10, tears = 0, hits = 0, timer = 0, ready = new Image();
@@ -9,7 +10,7 @@
     function face(f) { el.srcset = f.set; el.src = f.src; }
     function hit(e) {
       e.preventDefault(); // 換掉全站共用的點擊聲
-      if (window.Syrup && Syrup.busy()) return; // 正在爆
+      if (window.Syrup && (Syrup.busy() || Syrup.gone())) return; // 正在爆，或已經被溶掉
       clearTimeout(timer); hits++;
       if (!tears) face(sad);
       if (window.Syrup && Dye.moving()) {
@@ -35,6 +36,6 @@
       if (was > 1 && Dye.moving()) el.animate([{ scale: was + ' ' + was }, { scale: '1 1' }], { duration: 260, easing: 'ease-out', id: 'cry' }); // 消氣
     }
     el.classList.add('poke'); el.draggable = false; el.addEventListener('click', hit);
-    return function () { if (window.Syrup) Syrup.stop(); cool(); el.removeEventListener('click', hit); };
+    return function () { if (window.Syrup) Syrup.leave(); cool(); el.removeEventListener('click', hit); };
   });
 })();
