@@ -323,7 +323,8 @@
   /* 網址一律不帶 .html，主頁是資料夾本身 */
   function key(path) { return path.replace(/\.html$/, '').replace(/\/index$/, '/'); }
   function file(path) { return key(path).split('/').pop(); }
-  function isPage(path) { return ORDER.indexOf(file(path)) >= 0; }
+  function folder(path) { return path.replace(/[^/]*$/, ''); }
+  function isPage(path) { return folder(path) === folder(location.pathname) && ORDER.indexOf(file(path)) >= 0; } // mental/ 是另一個網站，照一般方式開
   if (location.protocol === 'file:') { // 直接雙擊檔案時沒有主機幫忙對應，連結要補回 .html
     document.querySelectorAll('a[href]').forEach(function (a) {
       var m = /^(\.\/|\w+)(#.*)?$/.exec(a.getAttribute('href'));
