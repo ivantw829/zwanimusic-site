@@ -1,9 +1,12 @@
-// 每次打開影片頁或音樂頁，都向 YouTube 查有沒有新影片，有就補到各播放清單最前面。
+// 影片頁和音樂頁的清單跟著 YouTube 播放清單走：新增、移除、換順序、改標題都會照著變。
+// 打開頁面時查一次，之後每隔 EVERY 再查；從別的分頁切回來也會查。
 // 只用 YouTube 官方管道，不用金鑰也不用轉接站：官方播放器給播放清單裡的影片代碼，oEmbed 給標題。
-// 查不到時（斷線、被擋、直接雙擊開檔案），頁面照樣顯示網頁裡寫好的影片。
+// 查不到時（斷線、被擋、直接雙擊開檔案），頁面照樣顯示原本的影片。
 (function () {
   'use strict';
   var CHANNEL = 'UCepLhQc1AXYf8VScq4RhKOA'; // 播放清單代碼寫在各區塊的 data-list
+  var EVERY = 180000; // 頁面開著時，每幾毫秒重查一次
+  var REST = 30000;   // 切回分頁時，離上次查詢至少要隔這麼久
   if (!/^http/.test(location.protocol)) return;
 
   function idOf(li) { var a = li.querySelector('a.video'); return a ? new URL(a.href).searchParams.get('v') : ''; }
@@ -13,10 +16,10 @@
   var api;
   function loadApi() {
     return api = api || new Promise(function (ok, no) {
-      var timer = setTimeout(function () { no(new Error('timeout')); }, 15000), s = document.createElement('script');
+      var timer = setTimeout(function () { api = null; no(new Error('timeout')); }, 15000), s = document.createElement('script');
       window.onYouTubeIframeAPIReady = function () { clearTimeout(timer); ok(); };
       s.src = 'https://www.youtube.com/iframe_api';
-      s.onerror = function () { clearTimeout(timer); no(new Error('blocked')); };
+      s.onerror = function () { clearTimeout(timer); api = null; no(new Error('blocked')); };
       document.head.appendChild(s);
     });
   }
@@ -38,10 +41,12 @@
     });
   }
 
-  function details(id) { // 已刪除或不公開的影片會查不到，直接略過
+  var info = {}; // 同一部影片的標題，每次開網頁只問一次
+  function details(id) { // gone：已刪除或不公開；null：暫時查不到，下次再問
+    if (info[id]) return Promise.resolve(info[id]);
     return fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id))
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { return d && d.title ? { id: id, title: d.title } : null; })
+      .then(function (r) { return r.ok ? r.json() : { gone: r.status === 403 || r.status === 404 }; })
+      .then(function (d) { return d.title ? (info[id] = { id: id, title: d.title }) : d.gone ? { id: id, gone: true } : null; })
       .catch(function () { return null; });
   }
   function card(v, ext) {
@@ -58,10 +63,34 @@
     li.appendChild(a);
     return li;
   }
-  function put(box, videos, ext) {
-    var track = box.querySelector('.reel-track'), first = track.scrollLeft < 4;
-    videos.slice().reverse().forEach(function (v) { track.prepend(card(v, ext)); });
-    if (first) track.scrollLeft = 0;
+  function plain(s) { return s.replace(/\s+/g, ''); }
+  function retitle(li, title, ext) { // 標題沒變就不動，保留網頁裡標好的英文發音
+    var t = li.querySelector('.video-title');
+    if (plain(t.textContent) === plain(title)) return;
+    t.textContent = title; t.appendChild(ext.cloneNode(true));
+  }
+  /* 讓一條清單的影片和順序跟 ids 完全一樣。已經有的卡片直接沿用，畫面停在原本看的那一部 */
+  async function match(box, ids, uploads, ext) {
+    var track = box.querySelector('.reel-track'), found = await Promise.all(ids.map(details)), have = {}, next = [];
+    if (track.classList.contains('dragging')) return; // 正在拖曳，下次再換
+    Array.prototype.forEach.call(track.children, function (li) { have[idOf(li)] = li; });
+    ids.forEach(function (id, i) {
+      var v = found[i], li = have[id], n = uploads.indexOf(id);
+      if (v && v.gone) return;
+      if (li) { if (v) retitle(li, v.title, ext); next.push(li); }
+      else if (v) next.push(card({ id: id, title: v.title, fresh: n >= 0 && n < 3 }, ext)); // 頻道最新的三部才標「新影片」
+    });
+    if (!next.length && ids.length) return;
+    var now = Array.prototype.slice.call(track.children);
+    if (now.length !== next.length || now.some(function (li, i) { return li !== next[i]; })) {
+      var left = track.scrollLeft, focus = track.contains(document.activeElement) ? document.activeElement : null;
+      var seen = left < 4 ? null : now.filter(function (li) { return li.offsetLeft + li.offsetWidth / 2 > left && next.indexOf(li) >= 0; })[0];
+      var gap = seen ? seen.offsetLeft - left : 0;
+      track.replaceChildren.apply(track, next);
+      box.hidden = !next.length;
+      track.scrollTo({ left: seen ? seen.offsetLeft - gap : left < 4 ? 0 : left, behavior: 'instant' });
+      if (focus) { focus = track.contains(focus) ? focus : track.querySelector('a'); if (focus) focus.focus({ preventScroll: true }); }
+    }
     track.dispatchEvent(new Event('reel-update'));
   }
   /* 連得上 YouTube 時，把小張的縮圖換成大張 */
@@ -75,41 +104,38 @@
 
   async function run(main) {
     var SERIES = Array.prototype.slice.call(main.querySelectorAll('.reel[data-list]')), ext = main.querySelector('.video .ext');
-    sharpen(main);
     await loadApi();
-    // 頻道的全部上傳影片，新的在前，用來排新舊。UULF 只含一般影片，不含 Shorts
+    // 頻道的全部上傳影片，新的在前，用來找最新影片。UULF 只含一般影片，不含 Shorts
     var lists = await Promise.all([CHANNEL.replace(/^UC/, 'UULF')].concat(SERIES.map(function (s) { return s.dataset.list; })).map(ask));
-    var uploads = lists[0];
+    lists = lists.map(function (l) { return l.filter(function (id, i) { return l.indexOf(id) === i; }); });
+    var uploads = lists[0], all = [];
     if (!lists.some(function (l) { return l.length; })) throw new Error('empty');
-    var jobs = [], claimed = [];
-    for (var i = 0; i < SERIES.length; i++) {
-      var box = SERIES[i], ids = lists[i + 1], known = idsIn(box);
-      claimed = claimed.concat(ids);
-      var fresh = ids.filter(function (id) { return known.indexOf(id) < 0; });
-      fresh.sort(function (a, b) { return (uploads.indexOf(a) + 1 || 1e4) - (uploads.indexOf(b) + 1 || 1e4); });
-      if (fresh.length) jobs.push({ box: box, ids: fresh });
-    }
-    // 剛上傳、還沒放進任何播放清單的：從最新一部往回找，遇到頁面上已有的就停
-    var all = idsIn(main).concat(claimed), loose = [];
+    SERIES.forEach(function (box, i) { all = all.concat(lists[i + 1], idsIn(box)); });
+    // 這次沒查到的清單維持原樣
+    var jobs = SERIES.map(function (box, i) { return lists[i + 1].length ? match(box, lists[i + 1], uploads, ext) : null; });
+    // 剛上傳、還沒放進任何播放清單的：從最新一部往回找，遇到清單裡已有的就停
+    var latest = main.querySelector('#latest'), loose = [];
     for (var k = 0; k < uploads.length && all.indexOf(uploads[k]) < 0; k++) loose.push(uploads[k]);
-    var latest = main.querySelector('#latest');
-    if (latest && loose.length && loose.length < uploads.length) jobs.push({ box: latest.closest('.reel'), ids: loose.slice(0, 6) });
-    for (var n = 0; n < jobs.length; n++) {
-      var found = (await Promise.all(jobs[n].ids.map(details))).filter(Boolean);
-      if (!found.length) continue;
-      found.forEach(function (v) { var n = uploads.indexOf(v.id); v.fresh = n >= 0 && n < 3; }); // 頻道最新的三部才標「新影片」
-      jobs[n].box.hidden = false;
-      put(jobs[n].box, found, ext);
-    }
+    if (latest && uploads.length && loose.length < uploads.length) jobs.push(match(latest.closest('.reel'), loose.slice(0, 6), uploads, ext));
+    await Promise.all(jobs);
     document.documentElement.dataset.videos = 'ok';
   }
-  // 等過場動畫播完、畫面閒下來再查，才不會搶動畫的效能。每一頁只查一次
+  // 第一次等過場動畫播完、畫面閒下來再查，才不會搶動畫的效能。離開這一頁或切到別的分頁時不查
   Dye.page('.reels', function (page) {
-    if (page.dataset.asked) return;
-    page.dataset.asked = '1';
-    setTimeout(function () {
-      function start() { run(page).catch(function (e) { document.documentElement.dataset.videos = 'fail'; console.info('影片清單維持原樣：' + e.message); }); }
-      if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 3000 }); else start();
+    var idle = 0, busy = false;
+    function check(rest) {
+      if (busy || document.hidden || Date.now() - (page.dataset.asked || 0) < rest) return;
+      busy = true; page.dataset.asked = Date.now();
+      run(page).catch(function (e) { document.documentElement.dataset.videos = 'fail'; console.info('影片清單維持原樣：' + e.message); })
+        .then(function () { busy = false; });
+    }
+    function back() { check(REST); }
+    var wait = setTimeout(function () {
+      sharpen(page);
+      if (window.requestIdleCallback) idle = requestIdleCallback(back, { timeout: 3000 }); else back();
     }, 1500);
+    var timer = setInterval(function () { check(0); }, EVERY);
+    document.addEventListener('visibilitychange', back);
+    return function () { clearTimeout(wait); if (idle) cancelIdleCallback(idle); clearInterval(timer); document.removeEventListener('visibilitychange', back); };
   });
 })();
