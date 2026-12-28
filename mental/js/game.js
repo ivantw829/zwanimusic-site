@@ -64,7 +64,7 @@
     log.push({ q: q, ok: ok, picked: picked.value, opts: [].map.call(list.children, function (b) { return b.value; }) });
     SND.play(ok ? 'right' : 'wrong');
 
-    var slam = el('div', 'slam' + (ok ? ' ok' : '')); slam.setAttribute('aria-hidden', 'true'); slam.append(el('b', '', word)); slam.style.setProperty('--n', word.length); if (word.length < 3) slam.style.setProperty('--cap', '360px'); document.body.append(slam);
+    var slam = el('div', 'slam' + (ok ? ' ok' : '')); slam.setAttribute('aria-hidden', 'true'); slam.append(el('b', '', word)); slam.style.setProperty('--n', word.length); if (word.length < 3) slam.style.setProperty('--cap', '21.1765em'); document.body.append(slam);
     setTimeout(function () { slam.remove(); }, 1300);
 
     var v = el('div', 'verdict' + (ok ? ' ok' : '')), src = el('small', '', '出處：'), a = el('a', '', q.src), last = at === round.length - 1;
