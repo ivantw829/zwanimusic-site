@@ -217,7 +217,7 @@
     }
     if (el.target === '_blank') { play('open'); drip(.7, .05); burst(p[0], p[1], 1.1); return; }
     play('cut');
-    if (motion && el.origin === location.origin && /\.html$|\/$/.test(el.pathname) && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    if (motion && el.origin === location.origin && isPage(el.pathname) && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       event.preventDefault();
       // 往選單後面的頁面走，膠卷從右邊撕進來，往前面走則相反
       var from = ORDER.indexOf(file(location.pathname)), to = ORDER.indexOf(file(el.pathname));
@@ -241,9 +241,28 @@
      看過的頁面留在記憶體裡，填到一半的表單也還在。拿不到新頁面時，就照一般方式換頁 */
   var inPlace = /^http/.test(location.protocol) && !!window.fetch && !!history.pushState;
   var PARTS = ['.site-header', '#main', '.site-footer'], pages = {}, current;
-  var ORDER = ['index.html', 'about.html', 'videos.html', 'music.html', 'inked.html', 'unknown.html', 'community.html', 'contact.html', 'sitemap.html', 'accessibility.html'];
-  function key(path) { return path.replace(/\/$/, '/index.html'); }
+  var ORDER = ['', 'about', 'videos', 'music', 'inked', 'unknown', 'community', 'contact', 'sitemap', 'accessibility'] /* 空字串是主頁；新增頁面要加在這裡 */;
+  /* 網址一律不帶 .html，主頁是資料夾本身 */
+  function key(path) { return path.replace(/\.html$/, '').replace(/\/index$/, '/'); }
   function file(path) { return key(path).split('/').pop(); }
+  function isPage(path) { return ORDER.indexOf(file(path)) >= 0; }
+  if (location.protocol === 'file:') { // 直接雙擊檔案時沒有主機幫忙對應，連結要補回 .html
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      var m = /^(\.\/|\w+)(#.*)?$/.exec(a.getAttribute('href'));
+      if (m) a.setAttribute('href', (m[1] === './' ? 'index' : m[1]) + '.html' + (m[2] || ''));
+    });
+  } else if (inPlace && key(location.pathname) !== location.pathname) { // 從帶 .html 的舊網址進來
+    history.replaceState(history.state, '', key(location.pathname) + location.search + location.hash);
+  }
+  /* 換頁時跟著換的 <head> 標籤：正式網址、描述、是否收錄。那一頁沒有的就拿掉 */
+  var HEAD = ['link[rel="canonical"]', 'meta[name="description"]', 'meta[name="robots"]'];
+  function headOf(doc) { return HEAD.map(function (s) { var n = doc.head.querySelector(s); return n && document.importNode(n, true); }); }
+  function setHead(tags) {
+    HEAD.forEach(function (s, i) {
+      var old = document.head.querySelector(s), tag = tags[i] && tags[i].cloneNode(true);
+      if (old && tag) old.replaceWith(tag); else if (old) old.remove(); else if (tag) document.head.appendChild(tag);
+    });
+  }
   function load(k) {
     if (pages[k]) return pages[k];
     pages[k] = fetch(k).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (html) {
@@ -251,7 +270,7 @@
       var parts = PARTS.map(function (s) { return doc.querySelector(s); });
       if (parts.indexOf(null) >= 0) throw new Error('parts');
       return {
-        key: k, title: doc.title, theme: doc.documentElement.dataset.theme || '', y: 0, parts: parts.map(function (n) { return document.adoptNode(n); }),
+        key: k, title: doc.title, head: headOf(doc), theme: doc.documentElement.dataset.theme || '', y: 0, parts: parts.map(function (n) { return document.adoptNode(n); }),
         scripts: Array.prototype.map.call(doc.querySelectorAll('head script[src]'), function (s) { return s.getAttribute('src'); })
       };
     });
@@ -263,6 +282,7 @@
     document.querySelectorAll('audio').forEach(function (a) { a.pause(); });
     current.parts.forEach(function (n, i) { n.replaceWith(page.parts[i]); });
     document.title = page.title;
+    setHead(page.head);
     if (page.theme) root.dataset.theme = page.theme; else delete root.dataset.theme;
     var tint = document.querySelector('meta[name="theme-color"]'); if (tint) tint.content = page.theme === 'day' ? '#e9f0fa' : '#070504';
     current = page;
@@ -311,7 +331,7 @@
 
   /* 滑到連結上就先把那一頁抓好 */
   function fetchAhead(el) {
-    if (inPlace && el.tagName === 'A' && el.origin === location.origin && /\.html$|\/$/.test(el.pathname) && key(el.pathname) !== current.key) load(key(el.pathname)).catch(function () {});
+    if (inPlace && el.tagName === 'A' && el.origin === location.origin && isPage(el.pathname) && key(el.pathname) !== current.key) load(key(el.pathname)).catch(function () {});
   }
 
   document.addEventListener('pointerover', function (event) {
@@ -422,7 +442,7 @@
     header.classList.remove('tucked');
     measure();
   }
-  current = { key: key(location.pathname), title: document.title, theme: root.dataset.theme || '', y: 0, parts: PARTS.map(function (s) { return document.querySelector(s); }) };
+  current = { key: key(location.pathname), title: document.title, head: headOf(document), theme: root.dataset.theme || '', y: 0, parts: PARTS.map(function (s) { return document.querySelector(s); }) };
   pages[current.key] = Promise.resolve(current);
   enter(current);
 
