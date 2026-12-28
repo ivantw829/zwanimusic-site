@@ -77,7 +77,8 @@ main:focus, h1:focus, h2:focus, h3:focus { outline: none; box-shadow: none; }
 .skip:focus { top: 1em; color: var(--ink); }
 
 /* 膠片噪點和四周壓暗，蓋在全站上 */
-body::before { content: ""; position: fixed; inset: -10em; z-index: 60; pointer-events: none; opacity: .13; background: url("../images/fx/grain.webp"); }
+body::before { content: ""; position: fixed; inset: -10em; z-index: 60; pointer-events: none; opacity: .22; background: url("../images/fx/grain.webp"); }
+[data-theme="day"] body::before { opacity: .2; }
 body::after { content: ""; position: fixed; inset: 0; z-index: 40; pointer-events: none; background: radial-gradient(120% 95% at 50% 46%, transparent 62%, rgba(5, 3, 2, .5) 100%); }
 [data-theme="day"] body::after { background: radial-gradient(120% 95% at 50% 46%, transparent 66%, rgba(64, 120, 210, .22) 100%); }
 .motion body::before { animation: grain .9s steps(1) infinite; }
