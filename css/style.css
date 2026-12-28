@@ -156,8 +156,7 @@ main section { position: relative; }
 .barcode { width: fit-content; padding: .625em .875em .375em; background: var(--cream); color: #140803; font-size: .75em; font-weight: 700; line-height: 1.5; letter-spacing: .2em; rotate: -4deg; }
 /* 掃得出來的條碼（Code 128）。左右的留白是掃描需要的，不要縮小 */
 .barcode.scan { padding: .875em 2.25em .375em; } .barcode svg { display: block; width: 14.8125em; height: 4em; fill: #000; }
-.barcode i { display: block; width: 12em; height: 2.5em; background: repeating-linear-gradient(90deg, #140803 0 .125em, transparent .125em .3125em, #140803 .3125em .5em, transparent .5em .5625em, #140803 .5625em .625em, transparent .625em .9375em, #140803 .9375em 1.25em, transparent 1.25em 1.375em); }
-[data-theme="day"] .barcode { color: #fff; } [data-theme="day"] .barcode i { filter: invert(1); }
+[data-theme="day"] .barcode { color: #fff; }
 @keyframes sway { from { transform: rotate(-1.5deg); } to { transform: rotate(2deg) translateY(.6em); } }
 @keyframes reach { from { transform: translateX(-1.2em) rotate(-2deg); } to { transform: translateX(1em) rotate(2deg); } }
 @keyframes slip { 0%, 91%, 97%, 100% { transform: none; } 92% { transform: translate(.12em, 0); } 94% { transform: translate(-.08em, .03em); } 96% { transform: translate(.04em, 0); } }
@@ -605,6 +604,10 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
 /* 換到新頁面時，在 js/fx.js 接手之前先蓋著，畫面才不會閃。程式沒載入的話會自己消失 */
 .arriving::after { content: ""; position: fixed; inset: 0; z-index: 74; background: #070504; pointer-events: none; animation: uncover 2s steps(1) forwards; }
 @keyframes uncover { to { visibility: hidden; } }
+/* 最窄的手機縮小條碼，才不會被標題壓到 */
+@media (max-width: 24em) { .art .barcode { font-size: .55em; right: 1em; } }
+/* 平板的頁首會蓋在主視覺上，條碼往下移才掃得到 */
+@media (min-width: 40em) and (max-width: 61.99em) { .art .barcode { top: 7.25em; } }
 /* 平板的分頁入口比較窄：圖在上、字在下 */
 @media (min-width: 40em) and (max-width: 61.99em) { .frames a { min-height: 11.5em; align-content: start; padding-top: 7em; } .frames img { height: 6.5em; } .frames a::before { background: none; } }
 /* 主頁的張瑋點了會生氣 */
