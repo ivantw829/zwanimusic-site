@@ -351,24 +351,23 @@ main section { position: relative; }
 .album-hero .lead { background: rgba(3, 3, 3, .72); box-shadow: 0 0 1em .75em rgba(3, 3, 3, .72); }
 .album-hero .meta { width: fit-content; background: rgba(3, 3, 3, .72); box-shadow: 0 0 .75em .5em rgba(3, 3, 3, .72); }
 .tracks, .mvs, .finish { padding: 3em 0; }
-/* 每首歌是一格染缸：底下的墨越高，歌越長（--len）；滑過去墨會漲滿 */
-.tracklist { counter-reset: track; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .375em; margin-top: 2em; }
-.tracklist > li { position: relative; isolation: isolate; overflow: clip; counter-increment: track; display: flex; flex-direction: column; align-items: center; min-height: 25em; padding: .75em .25em .625em; background: rgba(5, 4, 3, .88); }
-.tracklist > li::before { content: counter(track) / ""; font-family: var(--ming); font-weight: 900; font-size: 2.5em; line-height: 1; color: var(--mark); }
-.tracklist > li::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--len); z-index: -1; background: linear-gradient(#8a300a, #3a1406 60%, #1c0a04); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q10 0 20 5T40 5T60 5T80 5V10H0z'/%3E%3C/svg%3E") 0 0 / 8em .75em repeat-x, linear-gradient(#000, #000) 0 .7em / 100% 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 10' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q10 0 20 5T40 5T60 5T80 5V10H0z'/%3E%3C/svg%3E") 0 0 / 8em .75em repeat-x, linear-gradient(#000, #000) 0 .7em / 100% 100% no-repeat; }
-.track-title { flex: 1; margin: .5em 0; font-size: 2em; line-height: 1.15; letter-spacing: .06em; color: var(--paper); writing-mode: vertical-rl; }
-.track-title.duo { display: flex; flex-direction: column; align-items: center; writing-mode: horizontal-tb; } .duo > span { writing-mode: vertical-rl; } .duo small { margin-top: .6em; font-size: .46875em; font-weight: 700; letter-spacing: 0; } /* 英文縮小橫放在中文歌名底下 */
-.tracklist .dur { order: -1; margin-bottom: .5em; font-size: .9375em; }
-.tracklist .try { min-height: 2.75em; padding: .25em .6em; white-space: nowrap; font-size: 1em; letter-spacing: 0; }
+/* 每首歌是一列染缸：左邊的墨越長，歌越長（--len）；滑過去墨會漲滿。寬螢幕分兩欄，先由上往下讀完 1–6，再讀 7–12 */
+.tracklist { counter-reset: track; display: grid; gap: .375em; margin-top: 2em; }
+.tracklist > li { position: relative; isolation: isolate; overflow: clip; counter-increment: track; display: grid; grid-template-columns: 2.75em minmax(0, 1fr) auto auto auto; align-items: center; column-gap: 1em; min-height: 4.75em; padding: .5em 1.125em; background: rgba(5, 4, 3, .88); }
+.tracklist > li::before { content: counter(track) / ""; font-family: var(--ming); font-weight: 900; font-size: 2em; line-height: 1; white-space: nowrap; color: var(--mark); }
+.tracklist > li::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--len); z-index: -1; background: linear-gradient(90deg, #1c0a04, #3a1406 45%, #8a300a); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 80' preserveAspectRatio='none'%3E%3Cpath d='M5 0Q10 10 5 20T5 40T5 60T5 80H0V0z'/%3E%3C/svg%3E") 100% 0 / .75em 8em repeat-y, linear-gradient(#000, #000) 0 0 / calc(100% - .7em) 100% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 80' preserveAspectRatio='none'%3E%3Cpath d='M5 0Q10 10 5 20T5 40T5 60T5 80H0V0z'/%3E%3C/svg%3E") 100% 0 / .75em 8em repeat-y, linear-gradient(#000, #000) 0 0 / calc(100% - .7em) 100% no-repeat; }
+.track-title { font-size: 1.75em; line-height: 1.2; letter-spacing: .04em; color: var(--paper); }
+.duo small { font-size: .5em; font-weight: 700; letter-spacing: 0; white-space: nowrap; }
+.tracklist .dur { font-size: 1em; font-variant-numeric: tabular-nums; }
+.tracklist .try { min-height: 2.75em; padding: .25em .75em; white-space: nowrap; font-size: 1em; letter-spacing: 0; }
 .tracklist .try svg { margin-right: .25em; }
-.tracklist .full { margin-top: .25em; padding: .375em 0; font-size: .9375em; white-space: nowrap; }
+.tracklist .full { padding: .375em 0; font-size: .9375em; white-space: nowrap; }
 .tracklist .full .ext { margin-left: .2em; }
-.tracklist > li:hover::after, .tracklist > li:focus-within::after { height: 104%; }
+.tracklist > li:hover::after, .tracklist > li:focus-within::after { width: 104%; }
 .tracklist > li:hover::before, .tracklist > li:focus-within::before { color: #fff; }
-.motion .tracklist > li::after { transition: height .9s var(--flow); animation: ripple 9s linear infinite; }
+.motion .tracklist > li::after { transition: width .9s var(--flow); animation: ripple 9s linear infinite; }
 .motion .tracklist > li:nth-child(2n)::after { animation-duration: 12s; animation-direction: reverse; }
-@keyframes ripple { to { -webkit-mask-position: 8em 0, 0 .7em; mask-position: 8em 0, 0 .7em; } }
-.video-grid { display: grid; gap: 2em 1.5em; }
+@keyframes ripple { to { -webkit-mask-position: 100% 8em, 0 0; mask-position: 100% 8em, 0 0; } }
 .mvs .video { background: rgba(3, 3, 3, .82); }
 .mvs .video { padding-bottom: .5em; } .mvs .video-title, .mvs .dur { padding-left: .5em; }
 
@@ -638,7 +637,6 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
   .torn-card { padding: 4em 3.5em 3.5em; }
   .gate-ink, .gate-void { grid-template-columns: 15em 1fr; gap: 2.5em; padding: 4em; } .gate-ink::after, .gate-void::after { border-image-width: 11.5em; } .gate b { font-size: 4em; }
   .video-grid { grid-template-columns: 1fr 1fr; }
-  .tracklist { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .player { padding: 2em; } .player-top { grid-template-columns: 10em minmax(0, 1fr); } .player-top h2 { font-size: 1.875em; } .player-links { grid-template-columns: repeat(3, auto); }
   .discord { grid-template-columns: auto 1fr; gap: 3em; } .discord > .ico { width: 9em; height: 9em; }
   form { padding: 2.25em; } .mail { font-size: 2em; }
@@ -688,10 +686,8 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
 @media (max-width: 24em) { .art .barcode { font-size: .55em; right: 1em; } }
 /* 不夠寬時標題縮小，不要疊到白色光碟 */
 @media (min-width: 62em) and (max-width: 77.99em) { .album-hero h1 { font-size: 4.75em; } .album-hero > .wrap > p { max-width: 23em; } }
-/* 夠寬才排成 12 欄，不然試聽按鈕和連結會被擠壞 */
-@media (min-width: 78em) {
-  .tracklist { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: .25em; } .tracklist > li { min-height: 36em; padding-top: 1.25em; } .track-title { font-size: 2.75em; } .duo small { font-size: .34em; } .tracklist > li::before { font-size: 3em; }
-}
+/* 夠寬才分兩欄，不然歌名會被按鈕擠到換行 */
+@media (min-width: 72em) { .tracklist { grid-template-rows: repeat(6, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .375em 1.25em; } }
 /* 平板的頁首會蓋在主視覺上，條碼往下移才掃得到 */
 @media (min-width: 40em) and (max-width: 61.99em) { .art .barcode { top: 7.25em; } }
 /* 平板的分頁入口比較窄：圖在上、字在下 */
@@ -778,16 +774,15 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
   .album-hero .wrap > p { margin-bottom: .75em; }
   .tracks, .mvs, .finish { padding: 2em 0; }
   /* 一首一列：墨由左往右滲，越長的歌滲得越遠 */
-  .tracklist { grid-template-columns: minmax(0, 1fr); gap: .25em; margin-top: 1.25em; }
-  .tracklist > li { display: grid; grid-template-columns: 1.75em minmax(0, 1fr) auto auto 2.75em; align-items: center; column-gap: .5em; min-height: 4em; padding: .25em .25em .25em .625em; }
+  .tracklist { gap: .25em; margin-top: 1.25em; }
+  .tracklist > li { grid-template-columns: 1.75em minmax(0, 1fr) auto auto 2.75em; column-gap: .5em; min-height: 4em; padding: .25em .25em .25em .625em; }
   .tracklist > li::before { font-size: 1.5em; }
-  .tracklist > li::after { right: auto; top: 0; bottom: 0; width: var(--len); height: auto; background: linear-gradient(90deg, #1c0a04, #3a1406 50%, #7a2a09); -webkit-mask: linear-gradient(90deg, #000 calc(100% - 1.5em), transparent); mask: linear-gradient(90deg, #000 calc(100% - 1.5em), transparent); }
-  .tracklist > li:hover::after, .tracklist > li:focus-within::after { width: 100%; height: auto; }
-  .motion .tracklist > li::after { animation: none; transition: width .9s var(--flow); }
-  .track-title { margin: 0; font-size: 1.3125em; letter-spacing: .02em; writing-mode: horizontal-tb; }
-  .track-title.duo { display: block; } .duo > span { writing-mode: horizontal-tb; } .duo small { display: block; margin: 0; font-size: .7em; }
-  .tracklist .dur { order: 0; margin: 0; }
-  .tracklist .full { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: 0; padding: 0; font-size: 0; }
+  .tracklist > li::after { background: linear-gradient(90deg, #1c0a04, #3a1406 50%, #7a2a09); -webkit-mask: linear-gradient(90deg, #000 calc(100% - 1.5em), transparent); mask: linear-gradient(90deg, #000 calc(100% - 1.5em), transparent); }
+  .motion .tracklist > li::after { animation: none; }
+  .track-title { font-size: 1.3125em; letter-spacing: .02em; }
+  .duo small { display: block; font-size: .7em; }
+  .tracklist .dur { font-size: .9375em; }
+  .tracklist .full { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; font-size: 0; }
   .tracklist .full .ext { width: 1.125rem; height: 1.125rem; margin: 0; }
   .tracklist .full .sr { position: absolute; }
   /* 試聽視窗從底部升起 */
