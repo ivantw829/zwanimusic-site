@@ -12,8 +12,9 @@
       frame.title = 'YouTube 影片：' + link.dataset.title; frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; frame.allowFullscreen = true;
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
       link.hidden = true; box.appendChild(frame); frame.focus();
+      document.dispatchEvent(new Event('dye-screen')); // 背景白噪音先讓開
     }
     link.addEventListener('click', play);
-    return function () { link.removeEventListener('click', play); if (frame) frame.remove(); link.hidden = false; }; // 離開頁面就停
+    return function () { link.removeEventListener('click', play); if (frame) { frame.remove(); document.dispatchEvent(new Event('dye-screen')); } link.hidden = false; }; // 離開頁面就停
   });
 })();
