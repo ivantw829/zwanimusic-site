@@ -501,7 +501,7 @@ fieldset input:checked + label { border-color: var(--hot); background: #3a1807; 
 .site-footer li a { display: inline-block; padding: .25em 0; }
 .powered { margin-top: 2.5em; }
 .powered a { display: inline-block; }
-.powered img { width: 15em; border-radius: .25em; }
+.powered img { width: 17em; height: auto; }
 
 /* 文字頁 */
 .plain { max-width: 50em; padding-top: 3em; padding-bottom: 6em; }
