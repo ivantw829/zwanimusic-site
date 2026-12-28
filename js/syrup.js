@@ -3,7 +3,7 @@
 // 由 js/cry.js 呼叫。純裝飾，不擋滑鼠，按 Esc 可以立刻收掉。
 (function () {
   'use strict';
-  var CHARGE = 1.12, DRAIN = 4.6, REBORN = 5.7, END = 7.9; // 秒：脹大多久；爆炸後第幾秒開始流光、角色滴回來、結束
+  var CHARGE = 1.12, DRAIN = 4.7, REBORN = 6.1, END = 8.3; // 秒：脹大多久；爆炸後第幾秒開始流光、角色滴回來、結束
 
   /* ---------- 著色器 ---------- */
   var HEAD = '#version 300 es\nprecision highp float;precision highp sampler2D;\n';
@@ -24,26 +24,32 @@
     'void main(){vec2 p=gl_FragCoord.xy*uS;float r=0.;for(int i=0;i<uN;i++)r=max(r,1.-smoothstep(uDisc[i].z-7.,uDisc[i].z+3.,distance(p,uDisc[i].xy)));' +
     'o=vec4(r,.35+1.3*vn(vec2(p.x/19.,p.y/420.+3.))*(.7+.6*vn(p/vec2(47.,150.)+9.)),.45+1.1*vn(vec2(p.x/13.+40.,p.y/70.)),1);}';
 
+  // 爆炸波：r 是每一點第幾秒被淹到（邊緣有長短不一的指狀噴流），g 是淹多厚（從中心往外甩的紋路）
+  var WAVE_F = HEAD + NOISE + 'uniform float uS,uUnit;uniform vec2 uC;out vec4 o;void main(){vec2 p=gl_FragCoord.xy*uS,d=p-uC;float r=length(d),a=atan(d.y,d.x);vec2 z=d/max(r,1.);' +
+    'float f=vn(z*4.5+11.)*.5+vn(z*12.+31.)*.3+vn(z*27.+5.)*.2;float t=.03+r/(2500.*uUnit)+.20*(1.-f)*smoothstep(0.,240.,r)+.05*vn(p/46.);' +
+    'float k=vn(vec2(f*9.+a*7.,r/(330.*uUnit)));k=pow(k,2.6)*1.5+pow(vn(p/(120.*uUnit)+7.),4.)*2.1;o=vec4(t,.27+k*mix(1.,.62,smoothstep(200.,1500.,r)),0,1);}';
+
   // 流動：越厚流越快，太薄的黏住，前緣沒積夠就停著，所以會自己長出一條一條的滴痕。b 記上一步的彎曲程度，當作表面張力，把邊緣收圓
-  var FLOW_F = HEAD + NOISE + 'uniform sampler2D uH,uL;uniform float uG,uHold,uPin,uDry,uSrc,uT,uS,uWet;out vec4 o;ivec2 M;' +
+  var FLOW_F = HEAD + NOISE + 'uniform sampler2D uH,uL,uW;uniform float uSub,uG,uHold,uPin,uDry,uSrc,uT,uS,uWet;out vec4 o;ivec2 M;' +
     'vec4 H(ivec2 p){return texelFetch(uH,clamp(p,ivec2(0),M),0);}vec4 L(ivec2 p){return texelFetch(uL,clamp(p,ivec2(0),M),0);}' +
     'float down(vec4 a,vec4 b,vec4 A,vec4 B){float f=max(a.r-uHold,0.),v=uG*A.g*f*f*max(0.,1.+2.6*(A.r-B.r));float w=max(smoothstep(.02,.14,b.r),smoothstep(uPin*B.b*.7,uPin*B.b*1.2,a.r));' +
-    ' float m=min(a.r,b.r)+.12*max(a.r,b.r);return f*min(v,.27)*w+clamp(min(.12*m,.16)*(a.r-b.r)+min(.08*m,.014)*(a.b-b.b),-.08*b.r,.08*a.r)*w;}' +
-    'float side(vec4 a,vec4 b,vec4 A,vec4 B){float d=(a.r+A.r*1.4)-(b.r+B.r*1.4),s=d>0.?a.r:b.r,t=d>0.?b.r:a.r,w=max(smoothstep(.02,.14,t),smoothstep(uPin,uPin*2.4,s)),m=min(a.r,b.r)+.12*max(a.r,b.r);' +
-    ' return clamp(min(.14*m,.16)*d+min(.08*m,.014)*(a.b-b.b),-.1*b.r,.1*a.r)*w;}' +
+    ' float m=min(a.r,b.r)+.12*max(a.r,b.r);return f*min(v,.27)*w+clamp(min(.05*m,.05)*(a.r-b.r)+min(.08*m,.014)*(a.b-b.b),-.08*b.r,.08*a.r)*w;}' +
+    'float side(vec4 a,vec4 b,vec4 A,vec4 B){float d=(a.r+A.r)-(b.r+B.r),s=d>0.?a.r:b.r,t=d>0.?b.r:a.r,w=max(smoothstep(.02,.14,t),smoothstep(uPin,uPin*2.4,s)),m=min(a.r,b.r)+.12*max(a.r,b.r);' +
+    ' return clamp(min(.07*m,.07)*d+min(.08*m,.014)*(a.b-b.b),-.1*max(b.r-uHold*.85,0.),.1*max(a.r-uHold*.85,0.))*w;}' +
     'void main(){ivec2 p=ivec2(gl_FragCoord.xy);M=textureSize(uH,0)-1;ivec2 X=ivec2(1,0),Y=ivec2(0,1);vec4 c=H(p),l=L(p),u=H(p-Y),d=H(p+Y),a=H(p-X),b=H(p+X);' +
     'float n=c.r-down(c,d,l,L(p+Y));if(p.y>0)n+=down(u,c,L(p-Y),l);if(p.x>0)n+=side(a,c,L(p-X),l);if(p.x<M.x)n-=side(c,b,l,L(p+X));' +
-    'if(uSrc>0.&&p.y<3){float x=gl_FragCoord.x*uS;float z=vn(vec2(x/83.,2.))*.6+vn(vec2(x/29.,8.))*.4;n+=uSrc*smoothstep(.56,.74,z);}' +
+    'if(uSrc>0.&&p.y<14){float x=gl_FragCoord.x*uS;float z=vn(vec2(x/83.,2.))*.6+vn(vec2(x/29.,8.))*.4;n+=uSrc*.36*(1.-float(p.y)/14.)*smoothstep(.56,.74,z);}' +
+    'if(uT<4.){vec2 w=texelFetch(uW,p,0).rg;n+=w.g*uSub/.11*step(w.r,uT)*step(uT,w.r+.11);}' +
     'n=clamp(n-uDry,0.,3.);o=vec4(n,max(c.g*uWet-.0002,smoothstep(.03,.2,n)),4.*c.r-u.r-d.r-a.r-b.r,1);}';
 
   // 整理：抹順厚度、算出坡度，打光時就不用重算。空中的水滴疊在一起時先壓一下，才不會厚到離譜
   var PREP_F = HEAD + 'uniform sampler2D uH,uX;uniform float uS,uAiry;out vec4 o;void main(){ivec2 p=ivec2(gl_FragCoord.xy),M=textureSize(uH,0)-1;vec4 t=vec4(0);vec2 g=vec2(0);float W=0.;' +
-    'int R=int(24./uS);float in2=min(texelFetch(uH,clamp(p-ivec2(R,0),ivec2(0),M),0).r,texelFetch(uH,clamp(p+ivec2(R,0),ivec2(0),M),0).r),lone=1.-.9*smoothstep(.04,.2,in2);' + // 左右都是糖漿時，滴頭融進去不凸出來
-    'for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec4 v=texelFetch(uH,clamp(p+ivec2(x,y),ivec2(0),M),0);if(uAiry>.5)v.r=2.*v.r/(v.r+.9);else{float X=texelFetch(uX,clamp(p+ivec2(x,y),ivec2(0),M),0).g;v.r+=X*lone*exp(-2.4*max(0.,v.r-.12));}float w=exp(-float(x*x+y*y)*.52);t+=v*w;g+=vec2(x,y)*v.r*w;W+=w;}t/=W;g/=W;' +
+    'int R=int(24./uS);float in2=min(texelFetch(uH,clamp(p-ivec2(R,0),ivec2(0),M),0).r,texelFetch(uH,clamp(p+ivec2(R,0),ivec2(0),M),0).r),lone=1.-.3*smoothstep(.04,.2,in2);' + // 左右都是糖漿時，滴頭融進去不凸出來
+    'for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec4 v=texelFetch(uH,clamp(p+ivec2(x,y),ivec2(0),M),0);if(uAiry>.5)v.r=2.*v.r/(v.r+.9);else{float X=texelFetch(uX,clamp(p+ivec2(x,y),ivec2(0),M),0).g;v.r+=X*lone*exp(-1.1*max(0.,v.r-.3));}float w=exp(-float(x*x+y*y)*.52);t+=v*w;g+=vec2(x,y)*v.r*w;W+=w;}t/=W;g/=W;' +
     'o=vec4(t.r,g/(.94*uS),uAiry>.5?t.b:t.g);}';
 
   // 打光
-  var LOOK_F = HEAD + NOISE + 'uniform sampler2D uWall,uAir,uChar,uPuff;uniform vec2 uRes;uniform float uPx,uLod,uT,uLevel,uShow,uSwell,uShake,uFade;uniform vec4 uBox;uniform vec2 uSq;out vec4 o;' +
+  var LOOK_F = HEAD + NOISE + 'uniform sampler2D uWall,uAir,uChar,uPuff;uniform vec2 uRes;uniform float uBase,uPx,uLod,uT,uLevel,uShow,uSwell,uShake,uFade;uniform vec4 uBox;uniform vec2 uSq;out vec4 o;' +
     'const vec3 DEEP=vec3(.015,.17,.78),MID=vec3(.04,.45,1.),LITE=vec3(.27,.76,1.),INK=vec3(.01,.06,.30);' +
     'vec4 over(vec4 a,vec4 b){return a+b*(1.-a.a);}' +
     'float pane(vec2 p,vec2 b,float r,float s){vec2 q=abs(p)-b+r;return 1.-smoothstep(-s,s,length(max(q,0.))+min(max(q.x,q.y),0.)-r);}' +
@@ -54,8 +60,8 @@
     ' return mix(c,vec3(.95,.985,1.),clamp(s,0.,1.));}' +
     'vec4 goo(float h,vec2 g){float e=h-.12,a=clamp(e/(length(g)*uPx+1e-4)+.5,0.,1.);if(a<=0.)return vec4(0);float t=max(e,0.);vec2 m=g*9./sqrt(t+.012);m=-m/sqrt(1.+dot(m,m));' +
     ' float k=1.-exp(-t*2.2);a*=mix(.80,.975,k);return vec4(lit(t,m)*a,a);}' +
-    'void main(){vec2 p=vec2(gl_FragCoord.x*uPx,uRes.y-gl_FragCoord.y*uPx),uv=p/uRes;' +
-    'vec4 w=texture(uWall,uv),big=textureLod(uWall,uv,3.);w.gb+=big.gb*.35;' +
+    'void main(){vec2 p=vec2(gl_FragCoord.x*uPx,uBase-gl_FragCoord.y*uPx),uv=p/uRes;' +
+    'vec4 w=texture(uWall,uv),big=textureLod(uWall,uv,3.);w.gb+=big.gb*1.15;' +
     'vec2 so=vec2(5.,8.)/uRes;float sh=(textureLod(uWall,uv-so,1.).r+textureLod(uWall,uv-so*1.7,2.).r)*.5;sh=smoothstep(.05,.5,sh)*.30;vec4 c=vec4(vec3(.01,.12,.42)*sh,sh);' +
     'float f=smoothstep(.15,1.,w.a)*.2;c=over(vec4(vec3(.25,.62,1.)*f,f),c);' + // 流過的地方留下一層薄薄的濕痕
     'c=over(goo(w.r,w.gb),c);' +
@@ -92,7 +98,7 @@
       var p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, v)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p);
       var at = {}; return { p: p, u: function (n) { return n in at ? at[n] : (at[n] = gl.getUniformLocation(p, n)); } };
     }
-    var P = { drop: program(DROP_V, DROP_F), land: program(FULL, LAND_F), flow: program(FULL, FLOW_F), prep: program(FULL, PREP_F), look: program(FULL, LOOK_F) };
+    var P = { drop: program(DROP_V, DROP_F), land: program(FULL, LAND_F), wave: program(FULL, WAVE_F), flow: program(FULL, FLOW_F), prep: program(FULL, PREP_F), look: program(FULL, LOOK_F) };
     var vao = gl.createVertexArray(), none = gl.createVertexArray(), buf = gl.createBuffer(), data = new Float32Array(1400 * 10);
     gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
     [[0, 4, 0], [1, 4, 16], [2, 2, 32]].forEach(function (a) { gl.enableVertexAttribArray(a[0]); gl.vertexAttribPointer(a[0], a[1], gl.FLOAT, false, 40, a[2]); gl.vertexAttribDivisor(a[0], 1); });
@@ -154,27 +160,30 @@
   function pop(el, done) {
     if (!E || !art || live) return false;
     var gl = E.gl, P = E.P, page = document.documentElement, W = page.clientWidth, view = innerHeight, y0 = scrollY;
-    var H = Math.max(200, Math.min(page.scrollHeight - y0, Math.round(view * 1.4)));
-    var S = Math.max(2, Math.sqrt(W * H / 420000)), w = Math.ceil(W / S), h = Math.ceil(H / S); S = W / w;
-    var dpr = Math.min(devicePixelRatio || 1, 2), sharp = Math.min(dpr, Math.sqrt(3.4e6 / (W * H))), slow = 0;
-    var c = E.canvas; c.style.top = y0 + 'px'; c.style.width = W + 'px'; c.style.height = H + 'px';
-    function size() { c.width = Math.round(W * sharp); c.height = Math.round(H * sharp); }
+    var H = Math.max(view, page.scrollHeight), S = Math.max(2, Math.sqrt(W * H / (matchMedia('(pointer: coarse)').matches ? 450000 : 900000))), w = Math.ceil(W / S), h = Math.ceil(H / S); S = W / w; // 整份網頁都算，不是只有看得到的地方
+    var tall = Math.min(H, Math.round(view * 1.5)), base = 0; // 畫布比視窗高半個畫面，捲動超出時再整塊移過去
+    var dpr = Math.min(devicePixelRatio || 1, 2), sharp = Math.min(dpr, Math.sqrt(4.2e6 / (W * view))), slow = 0, rate = 7;
+    var c = E.canvas; c.style.width = W + 'px'; c.style.height = tall + 'px';
+    function size() { c.width = Math.round(W * sharp); c.height = Math.round(tall * sharp); }
+    function follow() { var gap = scrollY - base; if (gap < 0 && base > 0 || gap + view > tall && base + tall < H) base = clamp(Math.round(scrollY - (tall - view) / 2), 0, H - tall); c.style.top = base + 'px'; }
+    follow();
     size(); document.body.appendChild(c);
-    var A = E.target(w, h), B = E.target(w, h), wall = E.target(w, h, 4), air = E.target(w, h), airy = E.target(w, h), land = E.target(w, h);
+    var A = E.target(w, h), B = E.target(w, h), wall = E.target(w, h, 4), air = E.target(w, h), airy = E.target(w, h), land = E.target(w, h), wave = E.target(w, h);
     var puffed = parseFloat(el.style.scale) || 1; el.getAnimations().forEach(function (a) { if (a.id === 'cry') a.cancel(); }); el.style.scale = ''; // 接著哭到脹起來的大小繼續
-    var r = el.getBoundingClientRect(), box = [r.left, r.top + scrollY - y0, r.width, r.height], cx = box[0] + box[2] * .5, cy = box[1] + box[3] * .47;
-    var unit = clamp(Math.sqrt(W * view) / 1000, .5, 1.45), t0 = 0, last = 0, clock = 0, boomed = false, born = false, drops = [], heads = [], owed = 0, chirp = 1.3, raf = 0;
+    var r = el.getBoundingClientRect(), box = [r.left, r.top + y0, r.width, r.height], cx = box[0] + box[2] * .5, cy = box[1] + box[3] * .47;
+    var unit = clamp(Math.sqrt(W * view) / 1000, .5, 1.45), t0 = 0, last = 0, clock = 0, boomed = false, born = false, drops = [], heads = [], owed = 0, chirp = 2.6, raf = 0;
 
     // 圓鈕會擋住糖漿
-    var discs = []; document.querySelectorAll('.platforms a').forEach(function (a) { var b = a.getBoundingClientRect(); if (discs.length < 36) discs.push(b.left + b.width / 2, b.top + scrollY - y0 + b.height / 2, b.width / 2); });
+    var discs = []; document.querySelectorAll('.platforms a').forEach(function (a) { var b = a.getBoundingClientRect(); if (discs.length < 36) discs.push(b.left + b.width / 2, b.top + y0 + b.height / 2, b.width / 2); });
     gl.useProgram(P.land.p); gl.uniform1f(P.land.u('uS'), S); gl.uniform1i(P.land.u('uN'), discs.length / 3); if (discs.length) gl.uniform3fv(P.land.u('uDisc'), discs); E.draw(P.land, land, []);
+    gl.useProgram(P.wave.p); gl.uniform1f(P.wave.u('uS'), S); gl.uniform1f(P.wave.u('uUnit'), unit); gl.uniform2f(P.wave.u('uC'), cx, cy); E.draw(P.wave, wave, []);
 
     function launch(x, y, tx, ty, rad, fly, lift, lobe, wait) { // 從角色身上飛到牆上的一點
       var dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy) || 1;
       drops.push({ x: x, y: y, tx: tx, ty: ty, r: rad, fly: fly, z: lift, lobe: lobe, t: -(wait || 0), ux: dx / d, uy: dy / d, d: d, seed: Math.random(), hit: 0 });
     }
     function explode() {
-      var i, j, p, a, far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, view - cy));
+      var i, j, p, a, far = Math.hypot(Math.max(cx, W - cx), Math.max(cy - y0, y0 + view - cy));
       for (i = 0; i < 68; i++) { // 身體：整個輪廓散成一塊一塊，一半留在原地成為中間那一大灘
         p = art.puff.pick(); var x = box[0] + box[2] * (.5 + (p[0] - .5) * 1.34), y = box[1] + box[3] * (.5 + (p[1] - .5) * 1.34), k = i % 2 ? rand(-.55, .05) : rand(.1, 1.1);
         launch(x, y, x + (x - cx) * k + rand(-24, 24), y + (y - cy) * k + rand(-20, 30), unit * rand(24, 50) * (.5 + p[2] * .6), rand(.11, .3), rand(30, 130), i % 3 ? rand(.25, .7) : 0);
@@ -185,22 +194,23 @@
       }
       var cols = Math.max(4, Math.round(W / (118 * unit))), rows = Math.max(5, Math.round(view / (118 * unit)));
       for (i = 0; i < cols; i++) for (j = 0; j < rows; j++) { // 平均灑滿整頁，大小差很多
-        var X = (i + Math.random()) * W / cols, Y = (j + Math.random()) * view / rows, D = Math.hypot(X - cx, Y - cy), m = Math.pow(Math.random(), 2.6);
+        var X = (i + Math.random()) * W / cols, Y = y0 + (j + Math.random()) * view / rows, D = Math.hypot(X - cx, Y - cy), m = Math.pow(Math.random(), 2.6);
         launch(cx + (X - cx) * .12, cy + (Y - cy) * .12, X, Y, unit * (4 + 28 * m), .14 + D / 2000 + rand(0, .1), 60 + D * .22, m > .3 ? rand(.2, .6) : 0, rand(0, .06));
       }
       for (i = 0; i < 10; i++) { // 幾團特別大的，落在遠處
-        a = (i + Math.random()) / 10 * Math.PI * 2; var e = far * rand(.4, .95), gx = clamp(cx + Math.cos(a) * e, 20, W - 20), gy = clamp(cy + Math.sin(a) * e, 10, view * .8);
+        a = (i + Math.random()) / 10 * Math.PI * 2; var e = far * rand(.4, .95), gx = clamp(cx + Math.cos(a) * e, 20, W - 20), gy = clamp(cy + Math.sin(a) * e, y0 + 10, y0 + view * .8);
         launch(cx, cy, gx, gy, unit * rand(36, 60), .22 + Math.hypot(gx - cx, gy - cy) / 1900, 240, rand(.6, 1), rand(0, .06));
       }
-      for (i = 0; i < Math.round(W / (74 * unit)); i++) drool(rand(0, W), -20, unit * (5 + 14 * Math.pow(Math.random(), 2)), unit * rand(50, 330) * (Math.random() < .25 ? 1.9 : 1), rand(.35, 1.5)); // 噴上天花板的，從頁面最上緣滴下來
-      Dye.sfx('slam'); jolt();
+      for (i = 0; i < Math.round(W / (60 * unit)); i++) drool(rand(0, W), y0 - 30, unit * (8 + 24 * Math.pow(Math.random(), 1.7)), unit * rand(120, 620) * (Math.random() < .3 ? 1.5 : 1), rand(.4, 2.4)); // 噴上天花板的，從頁面最上緣滴下來
+      for (i = 0; i < Math.round(W * H / (62000 * unit * unit)) && i < 220; i++) { x = rand(0, W); y = rand(0, H); drool(x, y, unit * (7 + 21 * Math.pow(Math.random(), 1.9)), unit * rand(160, 640), Math.hypot(x - cx, y - cy) / (2500 * unit) + rand(.3, 1.6)); } // 整頁都有
+      Dye.sfx('nuke'); jolt();
     }
-    function jolt() { // 整頁被震一下，圓鈕和標題被推開再彈回來
+    function jolt() { // 整頁被震一下（只往左和上下，往右會把頁面撐寬），圓鈕和標題被推開再彈回來
       var main = document.getElementById('main'), m = [{ translate: '0 0' }];
-      for (var i = 0; i < 7; i++) m.push({ translate: (i % 2 ? -1 : 1) * 11 * (1 - i / 7) + 'px ' + (i % 3 - 1) * 9 * (1 - i / 7) + 'px' });
-      m.push({ translate: '0 0' }); main.animate(m, { duration: 420, easing: 'ease-out', id: 'syrup' });
+      for (var i = 0; i < 16; i++) { var amp = Math.pow(1 - i / 16, 1.6); m.push({ translate: (i % 2 ? 0 : -26) * amp + 'px ' + (i % 3 - 1) * 13 * amp + 'px' }); }
+      m.push({ translate: '0 0' }); main.animate(m, { duration: 1150, easing: 'linear', id: 'syrup' });
       document.querySelectorAll('.platforms li, .community h1').forEach(function (n) {
-        var b = n.getBoundingClientRect(), dx = b.left + b.width / 2 - cx, dy = b.top + b.height / 2 - (cy + y0 - scrollY), d = Math.hypot(dx, dy) || 1, f = 95 * unit * Math.exp(-d / 620);
+        var b = n.getBoundingClientRect(), dx = b.left + b.width / 2 - cx, dy = b.top + b.height / 2 - (cy - scrollY), d = Math.hypot(dx, dy) || 1, f = 130 * unit * Math.exp(-d / 620);
         n.animate([{ translate: '0 0', rotate: '0deg' }, { translate: dx / d * f + 'px ' + dy / d * f + 'px', rotate: dx / d * f * .16 + 'deg', offset: .13, easing: 'ease-in-out' }, { translate: -dx / d * f * .22 + 'px ' + -dy / d * f * .22 + 'px', rotate: -dx / d * f * .05 + 'deg', offset: .5, easing: 'ease-in-out' }, { translate: dx / d * f * .06 + 'px ' + dy / d * f * .06 + 'px', rotate: '0deg', offset: .76, easing: 'ease-in-out' }, { translate: '0 0', rotate: '0deg' }], { duration: 1100, delay: d / 4, id: 'syrup' });
       });
     }
@@ -214,16 +224,16 @@
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); gl.disable(gl.BLEND); n = 0;
     }
     function ooze(d) { // 一灘糖漿下緣擠出幾顆往下滑的圓滴
-      var many = d.r > 44 * unit ? 3 : d.r > 24 * unit ? 2 : d.r > 9 * unit ? 1 : Math.random() < .3 ? 1 : 0;
+      var many = d.r > 40 * unit ? 2 : d.r > 20 * unit ? 1 : 0;
       if (Math.hypot(d.tx - cx, d.ty - cy) < box[2] * .33 && Math.random() < .68) many = 0; // 中間那一大灘自己會流
-      for (var i = 0; i < many; i++) drool(d.tx + d.r * rand(-.75, .75), d.ty + d.r * rand(0, .5), clamp(d.r * rand(.2, .4), 3.2 * unit, 14 * unit), d.r * rand(3, 10) + 30 * unit, rand(.1, 1));
+      for (var i = 0; i < many; i++) drool(d.tx + d.r * rand(-.75, .75), d.ty + d.r * rand(0, .5), clamp(d.r * rand(.28, .5), 7 * unit, 24 * unit), d.r * rand(5, 12) + 60 * unit, rand(.1, 1));
     }
     function drool(x, y, rad, len, wait) { heads.push({ x: x, y0: y, y: y, r: rad, len: len, v: unit * rand(150, 330) + rad * 9, t: -wait, turn: rand(0, 7), out: 0 }); }
     function slide(a, dt, t) { // 一開始快，越滑越慢，偶爾頓一下；最後整條流光
       a.on = false; a.t += dt; if (a.t < 0 || a.y > H + 60) return;
       var q = Math.max(0, a.t + .16 * Math.sin(a.t * 3.1 + a.turn) - .16 * Math.sin(a.turn)); if (t > DRAIN - .3) a.out += (260 + 1500 * (t - DRAIN + .3)) * dt * unit;
       var y = Math.max(a.y, a.y0 + a.len * (1 - Math.exp(-q * a.v / a.len)) + a.out), go = y - a.y, x = a.x + Math.sin(y / 37 + a.turn) * a.r * .16, grow = ease(a.t / .35); a.on = true; a.x1 = x; a.g = grow; a.k = a.r * (1.12 - .2 * ease((t - DRAIN) / .8)) * (.5 + .5 * grow);
-      if (go > 0 && t < DRAIN) put(x, y - go * .5, go, a.r * .86, 0, 1, Math.min(.42, .42 * go / (a.r * .9)), 0, 0, 0);
+      if (go > 0 && t < DRAIN) put(x, y - go * .5, go, a.r * .86, 0, 1, Math.min(.55, .55 * go / (a.r * .9)), 0, 0, 0);
       a.y = y;
     }
     function step(dt, t) { // 飛行中的先算，落地的印到牆上
@@ -237,20 +247,21 @@
         d = drops[i]; if (d.t < 0 || d.t >= d.fly) continue; u = d.t / d.fly; k = 1 - Math.pow(1 - u, 1.7); var arc = 4 * u * (1 - u), z = d.z * arc, x = d.x + (d.tx - d.x) * k, y = d.y + (d.ty - d.y) * k - z * .22, big = 1 + z / 420, len = Math.min(d.d * .3, d.r * 6) * (1 - u) * Math.min(1, u * 6) + d.r * .8;
         put(x, y, len, d.r * big, d.ux, d.uy, 1.1, d.seed, 0, 3); put(x + z * .3 + 4, y + z * .5 + 7, len, d.r * big * 1.2, d.ux, d.uy, .8, d.seed, 0, 1);
       }
-      if (t > REBORN && t < REBORN + .42) { u = (t - REBORN) / .42; put(cx, -60 + (box[1] + box[3] * .9 + 60) * u * u, 90 * unit * (.4 + u), 27 * unit, 0, 1, 1.2, .3, 0, 3); } // 滴回來的那一滴
+      if (t > REBORN && t < REBORN + .42) { u = (t - REBORN) / .42; put(cx, y0 - 60 + (box[1] + box[3] * .9 - y0 + 60) * u * u, 90 * unit * (.4 + u), 27 * unit, 0, 1, 1.2, .3, 0, 3); } // 滴回來的那一滴
       flush(air, true);
     }
-    function flow(t, times) {
-      var out = ease((t - DRAIN) / 1.6), k = 330 / S / 420 * (1 + 4 * out);
-      gl.useProgram(P.flow.p); var u = P.flow.u; gl.uniform1f(u('uG'), k); gl.uniform1f(u('uHold'), .3 * (1 - ease((t - 2.4) / (DRAIN - 1.6)))); gl.uniform1f(u('uPin'), .8 * (1 - out)); gl.uniform1f(u('uDry'), .00012 + .0011 * out); gl.uniform1f(u('uSrc'), t > .3 && t < 2.1 ? .026 * ease((t - .3) / .4) * ease((2.1 - t) / .7) : 0); gl.uniform1f(u('uT'), t); gl.uniform1f(u('uS'), S); gl.uniform1f(u('uWet'), t > DRAIN ? .9975 : .9997);
-      for (var i = 0; i < times; i++) { E.draw(P.flow, B, [['uH', A.t], ['uL', land.t]]); var x = A; A = B; B = x; }
+    function flow(t, times, dt) {
+      var out = ease((t - DRAIN) / 1.6), k = 330 / S / 60 / rate * (1 + 4 * out);
+      gl.useProgram(P.flow.p); var u = P.flow.u; gl.uniform1f(u('uG'), k); gl.uniform1f(u('uHold'), .3 * (1 - ease((t - 3.9) / 1.7))); gl.uniform1f(u('uPin'), .8 * (1 - out)); gl.uniform1f(u('uDry'), t < 3.9 ? 0 : .0013 * out); gl.uniform1f(u('uSrc'), t > .3 && t < 3.4 ? .05 * ease((t - .3) / .4) * ease((3.4 - t) / .9) : 0); gl.uniform1f(u('uS'), S); gl.uniform1f(u('uSub'), dt / Math.max(1, times)); gl.uniform1f(u('uWet'), t > DRAIN ? .9975 : .9997);
+      for (var i = 0; i < times; i++) { gl.useProgram(P.flow.p); gl.uniform1f(u('uT'), t - dt + dt * (i + .5) / times); E.draw(P.flow, B, [['uH', A.t], ['uL', land.t], ['uW', wave.t]]); var x = A; A = B; B = x; }
     }
     function look(v) {
-      gl.useProgram(P.prep.p); gl.uniform1f(P.prep.u('uS'), S); gl.uniform1f(P.prep.u('uAiry'), 0); E.draw(P.prep, wall, [['uH', A.t], ['uX', air.t]]); gl.uniform1f(P.prep.u('uAiry'), 1); E.draw(P.prep, airy, [['uH', air.t], ['uX', land.t]]);
+      follow(); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.max(0, Math.floor((scrollY - 60) / S)), w, Math.ceil((view + 120) / S) + 1);
+      gl.useProgram(P.prep.p); gl.uniform1f(P.prep.u('uS'), S); gl.uniform1f(P.prep.u('uAiry'), 0); E.draw(P.prep, wall, [['uH', A.t], ['uX', air.t]]); gl.uniform1f(P.prep.u('uAiry'), 1); E.draw(P.prep, airy, [['uH', air.t], ['uX', land.t]]); gl.disable(gl.SCISSOR_TEST);
       E.bind(0, wall.t); gl.generateMipmap(gl.TEXTURE_2D);
-      var u = P.look.u, px = W / c.width, top = clamp((scrollY - y0) / H, 0, 1), end = clamp((scrollY + innerHeight - y0) / H, 0, 1);
+      var u = P.look.u, px = W / c.width, top = clamp((scrollY - base) / tall, 0, 1), end = clamp((scrollY + innerHeight - base) / tall, 0, 1);
       gl.useProgram(P.look.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, c.width, c.height); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, Math.floor(c.height * (1 - end)), c.width, Math.ceil(c.height * (end - top)) + 1); // 只畫看得到的部分
-      gl.uniform2f(u('uRes'), W, H); gl.uniform1f(u('uPx'), px); gl.uniform1f(u('uLod'), Math.max(0, Math.log2(art.w / box[2] * px))); gl.uniform1f(u('uT'), v.t); gl.uniform1f(u('uLevel'), v.level); gl.uniform1f(u('uShow'), v.show); gl.uniform1f(u('uSwell'), v.swell); gl.uniform1f(u('uShake'), v.shake); gl.uniform1f(u('uFade'), v.fade); gl.uniform4fv(u('uBox'), box); gl.uniform2f(u('uSq'), v.sx, v.sy);
+      gl.uniform2f(u('uRes'), W, H); gl.uniform1f(u('uBase'), base + tall); gl.uniform1f(u('uPx'), px); gl.uniform1f(u('uLod'), Math.max(0, Math.log2(art.w / box[2] * px))); gl.uniform1f(u('uT'), v.t); gl.uniform1f(u('uLevel'), v.level); gl.uniform1f(u('uShow'), v.show); gl.uniform1f(u('uSwell'), v.swell); gl.uniform1f(u('uShake'), v.shake); gl.uniform1f(u('uFade'), v.fade); gl.uniform4fv(u('uBox'), box); gl.uniform2f(u('uSq'), v.sx, v.sy);
       [['uWall', wall.t], ['uAir', airy.t], ['uChar', v.art], ['uPuff', art.puff.t]].forEach(function (i, k) { E.bind(k, i[1]); gl.uniform1i(u(i[0]), k); });
       gl.bindVertexArray(E.none); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disable(gl.SCISSOR_TEST);
     }
@@ -259,15 +270,15 @@
       raf = requestAnimationFrame(frame);
       if (!t0) { t0 = last = now; el.style.opacity = 0; }
       var gap = (now - last) / 1000, dt = Math.min(.034, gap); last = now; clock += dt;
-      if (gap > .026 && gap < .2) { if (++slow > 12 && sharp > (dpr > 1 ? 1 : .65)) { sharp *= .78; slow = 0; size(); } } else if (slow) slow--; // 跑不動就先降解析度，不要掉格
+      if (gap > .026 && gap < .2) { if (++slow > 12 && sharp > (dpr > 1 ? 1 : .65)) { sharp *= .78; rate = Math.max(4, rate - 1); slow = 0; size(); } } else if (slow) slow--; // 跑不動就先降解析度，不要掉格
       var t = clock - CHARGE, v = { t: clock, level: 0, show: 0, swell: 1, shake: 0, fade: 1, sx: 1, sy: 1, art: art.sad };
       if (t < 0) { // 憋氣、脹大、停一拍
         v.show = 1; v.swell = keys(clock, [0, puffed, .1, .93, .28, 1.09, .4, 1.04, .6, 1.2, .7, 1.14, .9, 1.35, CHARGE, 1.37]); v.level = ease((clock - .08) / .82);
         v.shake = clock > .98 ? 0 : keys(clock, [0, 0, .3, .35, .9, 1.5]); v.sx = 1 + .04 * Math.sin(clock * 16) * v.level * (clock > .98 ? 0 : 1); v.sy = 2 - v.sx;
       } else {
         if (!boomed) { boomed = true; explode(); }
-        owed += dt * 60 * 7; var times = Math.min(14, Math.floor(owed)); owed -= Math.floor(owed);
-        step(dt, t); flow(t, times);
+        owed += dt * 60 * rate; var times = Math.floor(owed); owed -= times;
+        step(dt, t); flow(t, times, dt);
         if (t > chirp && t < DRAIN + .6) { Dye.sfx('cry', Math.ceil(rand(0, 4))); chirp = t + rand(.35, .95); }
         var g = t - REBORN - .42;
         if (g > 0) { // 從一灘糖漿裡長回來，藍色退掉，若無其事
@@ -282,13 +293,13 @@
     }
     function clean() {
       cancelAnimationFrame(raf); c.remove(); el.style.opacity = ''; removeEventListener('keydown', esc); document.removeEventListener('dye-motion', stop); removeEventListener('resize', turned);
-      [A, B, wall, air, airy, land].forEach(function (x) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); });
+      [A, B, wall, air, airy, land, wave].forEach(function (x) { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); });
       document.getAnimations().forEach(function (a) { if (a.id === 'syrup') a.cancel(); }); done();
     }
     function esc(e) { if (e.key === 'Escape') stop(); }
     function turned() { if (page.clientWidth !== W) stop(); }
     addEventListener('keydown', esc); addEventListener('resize', turned); document.addEventListener('dye-motion', stop);
-    live = clean; Dye.sfx('zoom'); setTimeout(function () { if (live === clean && !boomed) Dye.sfx('zoom'); }, 520);
+    live = clean; Dye.sfx('charge');
     raf = requestAnimationFrame(frame);
     return true;
   }
