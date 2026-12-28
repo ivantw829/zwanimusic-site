@@ -511,8 +511,9 @@ fieldset input:checked + label { border-color: var(--hot); background: #3a1807; 
 .trilogy-eye img { width: 100%; }
 .trilogy-eye .slip { position: absolute; left: 0; top: 46%; }
 .trilogy h2 { margin: 0; font-size: 4em; line-height: 1.05; letter-spacing: -.01em; text-wrap: nowrap; text-shadow: 0 0 .18em #050403, 0 0 .4em #050403; }
-.trilogy h2 > span { display: block; width: fit-content; }
-.trilogy h2 > span + span { margin-left: auto; }
+.trilogy h2 > [aria-hidden] { display: block; width: fit-content; }
+.trilogy h2 > [aria-hidden] + span { margin-left: auto; }
+.trilogy h2 i { display: inline-block; font-style: normal; }
 .trilogy h2 .fire { text-shadow: none; filter: drop-shadow(0 0 .1em #050403); }
 .trilogy-row { position: relative; display: grid; gap: 1.75em; margin-top: 2em; }
 .trilogy-intro { margin: 0; max-width: 34em; }
@@ -523,8 +524,9 @@ fieldset input:checked + label { border-color: var(--hot); background: #3a1807; 
 a.trilogy-go:hover::before, a.trilogy-go:focus-visible::before { background-size: 100% 100%; }
 .motion .trilogy-go::before { transition: background-size .45s var(--flow); }
 .trilogy-hand { display: none; }
-.trilogy-films { display: grid; margin-top: 2.5em; border-top: 1px solid var(--rule); }
-.trilogy-films li { border-bottom: 1px solid var(--rule); }
+.trilogy-films { display: grid; margin-top: 2.5em; }
+.trilogy-films li { position: relative; }
+.trilogy-films li::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--rule); transform-origin: 0 50%; }
 .trilogy-films li > * { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.125em; padding: 1em .25em; color: var(--soft); text-decoration: none; }
 .trilogy-films .no { grid-row: span 2; font-family: var(--ming); font-weight: 900; font-size: 2em; line-height: 1.1; color: var(--mark); }
 .trilogy-films b { color: var(--paper); font-size: 1.125em; line-height: 1.5; }
@@ -533,23 +535,41 @@ a.trilogy-go:hover::before, a.trilogy-go:focus-visible::before { background-size
 .trilogy-films a:focus-visible { outline-offset: -.1875em; box-shadow: none; }
 @keyframes eye-slip { 0%, 70%, 100% { transform: none; } 80% { transform: translateX(-1.2%); } 90% { transform: translateX(.8%); } }
 .motion .trilogy-eye .slip { animation: eye-slip 9s ease-in-out infinite; }
-@supports (animation-timeline: view()) { /* 捲進來時眼睛慢慢浮現，大標和內容晚一點跟上。字的透明度不動，隨時都讀得到 */
-  @keyframes eye-rise { from { opacity: 0; transform: translateY(5em) scale(1.08); } }
-  @keyframes soft-rise { from { transform: translateY(3em); } }
-  .motion .trilogy-eye { animation: eye-rise ease-out backwards; animation-timeline: view(); animation-range: entry 0% cover 45%; }
-  .motion .trilogy h2, .motion .trilogy-row { animation: soft-rise ease-out backwards; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+/* 捲進來的動畫，跟著捲動走，往回捲會倒著播：眼睛睜開 → 橘條掃過 → 大字一個一個落定 → 按鈕撕開、手伸進來指 → 底線畫出來。
+   只動位置和裁切，不改文字透明度。不支援捲動動畫的瀏覽器直接看到完成的樣子 */
+@keyframes poke { 0%, 62%, 100% { transform: none; } 72% { transform: translateY(-1em); } 80% { transform: translateY(-.1em); } 90% { transform: translateY(-.8em); } }
+.motion .trilogy-hand { animation: poke 3.6s ease-in-out infinite; }
+@supports (animation-timeline: view()) {
+  @keyframes eye-open { from { clip-path: ellipse(48% 0% at 50% 50%); } to { clip-path: ellipse(110% 110% at 50% 50%); } }
+  @keyframes eye-near { from { transform: translateY(6em) scale(1.25); } }
+  @keyframes strip-in { from { translate: -100% 0; } }
+  @keyframes char-in { from { transform: translateY(1.6em) rotate(calc((var(--i) - 3) * 5deg)); } }
+  @keyframes side-in { from { transform: translateX(-3em); } }
+  @keyframes tear-open { from { clip-path: inset(-1em 100% -1em -1em); transform: translateX(3em); } to { clip-path: inset(-1em); transform: none; } }
+  @keyframes hand-in { from { translate: 26em 6em; } }
+  @keyframes line-in { from { scale: 0 1; } }
+  .trilogy { view-timeline: --trilogy; }
+  .motion .trilogy-eye { animation: eye-open cubic-bezier(.3, 0, .3, 1) both; animation-timeline: --trilogy; animation-range: cover 4% cover 36%; }
+  .motion .trilogy-eye > img:first-child { animation: eye-near ease-out both; animation-timeline: --trilogy; animation-range: cover 4% cover 46%; }
+  .motion .trilogy-eye .slip { animation: eye-slip 9s ease-in-out infinite, strip-in cubic-bezier(.2, .7, .2, 1) both; animation-timeline: auto, --trilogy; animation-range: normal, cover 14% cover 36%; }
+  .motion .trilogy h2 i { animation: char-in cubic-bezier(.2, .8, .2, 1.1) both; animation-timeline: --trilogy; animation-range: cover calc(10% + var(--i) * 1.6%) cover calc(26% + var(--i) * 1.6%); }
+  .motion .trilogy-intro { animation: side-in ease-out both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+  .motion .trilogy-go { animation: tear-open cubic-bezier(.3, .6, .2, 1) both; animation-timeline: view(); animation-range: entry 10% cover 32%; }
+  .motion .trilogy-go:focus-visible { animation: none; }
+  .motion .trilogy-hand { animation: poke 3.6s ease-in-out infinite, hand-in cubic-bezier(.2, .8, .2, 1) both; animation-timeline: auto, --trilogy; animation-range: normal, cover 26% cover 46%; }
+  .motion .trilogy-films li::before { animation: line-in ease-out both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
 }
 @media (min-width: 26em) { .trilogy h2 { font-size: 5em; } }
-@media (min-width: 40em) { .trilogy h2 { display: flex; } .trilogy h2 > span + span { margin: 0; } }
+@media (min-width: 40em) { .trilogy h2 { display: flex; } .trilogy h2 > [aria-hidden] + span { margin: 0; } }
 @media (min-width: 48em) { .trilogy h2 { font-size: 6em; } }
 @media (min-width: 62em) {
   .trilogy { padding: 17em 0 8em; }
-  .trilogy-eye { width: 92em; margin-left: -46em; }
+  .trilogy-eye { left: 0; width: 100%; margin: 0; } .trilogy-eye img { width: max(92em, 100%); max-width: none; margin-left: min(0em, (100vw - 92em) / 2); } .trilogy-eye > img:first-child { height: 26.6em; object-fit: cover; object-position: 50% 42%; }
   .trilogy h2 { font-size: 7.75em; }
   .trilogy-row { grid-template-columns: minmax(0, 1fr) 27em; gap: 4em; align-items: center; margin-top: 2.5em; }
   .trilogy-go { min-height: 9em; } .trilogy-go b { font-size: 2.75em; }
-  .trilogy-films { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2em; margin-top: 4em; border: 0; }
-  .trilogy-films li { border-bottom: 0; border-top: .1875em solid var(--mark); }
+  .trilogy-films { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2em; margin-top: 4em; }
+  .trilogy-films li::before { height: .1875em; background: var(--mark); }
 }
 @media (min-width: 84em) {
   .trilogy h2 { font-size: 10.75em; }
