@@ -319,7 +319,7 @@ main section { position: relative; }
 .gates { padding-top: 4em; }
 .gates h2 { width: fit-content; background: rgba(var(--k), .85); box-shadow: 0 0 .4em .3em rgba(var(--k), .85); font-size: 2.75em; }
 /* 每張卡是一疊拼貼：底圖用真的舊報紙、舊地圖照片做成，封面再用膠帶貼上去。--pad 是封面到卡片邊緣的距離 */
-.gate { --pad: 3em; position: relative; isolation: isolate; display: grid; gap: 1.5em; margin: 0 -.5em 1.5em; padding: var(--pad) var(--pad) 7em; background: url("../images/fx/gate-ink-sm.webp") 0 0 / 100% 100% no-repeat; color: #f4f1ec; text-decoration: none; }
+.gate { --pad: 3em; position: relative; isolation: isolate; display: grid; gap: 1.5em; margin: 0 -.5em 1.5em; padding: var(--pad) var(--pad) 7em; background: url("../images/fx/gate-ink-sm.webp?v=2") 0 0 / 100% 100% no-repeat; color: #f4f1ec; text-decoration: none; }
 .gate-void { background-image: url("../images/fx/gate-void-sm.webp"); }
 .gate b { font-size: 3em; line-height: 1.1; }
 /* 貼住封面的紙膠帶 */
@@ -634,7 +634,7 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
   .listen-card::before { width: calc(var(--p) * 100%); } .listen-card::after { left: auto; right: 0; top: 4%; width: calc(var(--p) * 92%); }
   .listen-card .ico { left: calc(var(--p) * 52%); width: 4.25em; height: 4.25em; } .listen-text { position: absolute; left: 1.5em; bottom: .875em; line-height: 1.4; background: rgba(22, 18, 15, .8); box-shadow: 0 0 .25em .2em rgba(22, 18, 15, .8); } .listen-card .ext { position: absolute; left: calc(var(--p) * 100% - 2.125em); top: 1em; }
   .torn-card { padding: 4em 3.5em 3.5em; }
-  .gate { --pad: 4em; grid-template-columns: 15em 1fr; gap: 2.5em; padding: 4em 12em 4em 4em; background-image: url("../images/fx/gate-ink.webp"); } .gate-void { background-image: url("../images/fx/gate-void.webp"); } .gate::after { left: 7.75em; } .gate b { font-size: 4em; }
+  .gate { --pad: 4em; grid-template-columns: 15em 1fr; gap: 2.5em; padding: 4em 12em 4em 4em; background-image: url("../images/fx/gate-ink.webp?v=2"); } .gate-void { background-image: url("../images/fx/gate-void.webp"); } .gate::after { left: 7.75em; } .gate b { font-size: 4em; }
   .video-grid { grid-template-columns: 1fr 1fr; }
   .player { padding: 2em; } .player-top { grid-template-columns: 10em minmax(0, 1fr); } .player-top h2 { font-size: 1.875em; } .player-links { grid-template-columns: repeat(3, auto); }
   .discord { grid-template-columns: auto 1fr; gap: 3em; } .discord > .ico { width: 9em; height: 9em; }
