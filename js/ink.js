@@ -89,8 +89,10 @@
     var shine = new T.Mesh(new T.RingGeometry(.2, 1.17, 96), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending,
       vertexShader: 'varying vec2 p;varying vec3 v;void main(){p=position.xy;v=normalize((inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: 'varying vec2 p;varying vec3 v;void main(){float a=atan(p.y,p.x)-atan(v.y+.9,v.x-.4),r=length(p);float s=pow(abs(cos(a)),26.)+.5*pow(abs(cos(a+1.05)),60.);vec3 c=.5+.5*cos(6.283*(r*1.15+a*.5+vec3(0.,.33,.67)));gl_FragColor=vec4(mix(c,vec3(1.),.25)*s*.62,1.);}' })); shine.position.z = .008; shine.renderOrder = 1; disc.add(shine);
-    var img = new Image(); img.onload = function () { // 封面放進圓裡，頭像剛好落在光碟中央
-      face.map = canvasTexture(1024, 1024, function (g) { g.fillStyle = '#fff5e4'; g.fillRect(0, 0, 1024, 1024); g.drawImage(img, 26, 26, 972, 972); }); face.needsUpdate = true; if (!Dye.moving()) draw();
+    var loaded = false, wait = null;
+    function ready() { loaded = true; if (wait) { wait(); wait = null; } }
+    var img = new Image(); img.onerror = ready; img.onload = function () { // 封面放進圓裡，頭像剛好落在光碟中央
+      face.map = canvasTexture(1024, 1024, function (g) { g.fillStyle = '#fff5e4'; g.fillRect(0, 0, 1024, 1024); g.drawImage(img, 26, 26, 972, 972); }); face.needsUpdate = true; if (!Dye.moving()) draw(); ready();
     }; img.src = window.DYE_COVER;
 
     /* 墨面：黑，靠近盒子的地方暈出橘色漣漪 */
@@ -144,6 +146,10 @@
         if (matchMedia('(min-width: 62em)').matches) cam.setViewOffset(w, h, -w * .2, 0, w, h); else cam.clearViewOffset(); // 寬螢幕把盒子放在右側，左邊留給文字
         cam.updateProjectionMatrix(); draw();
       },
+      /* 封面好了才開始掉。先用落定的姿勢畫一次，材質都備妥，掉到一半才不會頓；接著同一格就換回還沒掉的樣子，不會被看到 */
+      whenReady: function (fn) { wait = function () { t.value = 99; draw(); t.value = 0; draw(); fn(); }; if (loaded) ready(); },
+      cancel: function () { wait = null; },
+      above: function () { t.value = 0; splashAt = FALL; again.value = 99; stir.value = lift = dip = 0; free.quaternion.copy(flat.quaternion); }, // 還在畫面上方，看不到
       drop: function () { t.value = 0; splashAt = FALL; force = 1; again.value = 99; landed = false; vx = vy = dip = sink = 0; free.quaternion.copy(flat.quaternion); Dye.sfx('fall'); },
       still: function () { t.value = 99; splashAt = FALL; again.value = 99; stir.value = lift = dip = 0; landed = true; draw(); },
       hold: function (on) { held = on; if (on) vx = vy = 0; },
@@ -166,7 +172,7 @@
   Dye.page('.case', function (box) {
     var view = box.view, raf = 0, last = 0, late = 0, seen = true, ran = false;
     if (!view) {
-      try { view = box.view = build(box); } catch (e) { box.querySelectorAll('canvas').forEach(function (c) { c.remove(); }); return; } // 沒有 WebGL
+      try { view = box.view = build(box); } catch (e) { box.querySelectorAll('canvas').forEach(function (c) { c.remove(); }); box.classList.add('no-gl'); return; } // 沒有 WebGL
       box.classList.add('live');
     }
     var grip = null, touched = false, moved = 0, sp = [0, 0], lastMove = 0;
@@ -192,12 +198,14 @@
     }
     box.addEventListener('pointerdown', down); box.addEventListener('pointermove', drag); box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); box.addEventListener('click', click); box.addEventListener('keydown', key);
     function loop(now) { raf = requestAnimationFrame(loop); var gap = now - last, dt = Math.min(.04, gap / 1000); last = now; if (seen && gap > 28 && gap < 250) { if (++late > 15) { late = 0; view.soften(); } } else if (late) late--; if (seen) view.move(dt); else Dye.hum('wind', 0); }
-    function go() { Dye.hum('wind', 0); cancelAnimationFrame(raf); if (Dye.moving()) { if (!ran) { ran = true; view.drop(); } last = performance.now(); raf = requestAnimationFrame(loop); } else view.still(); }
+    function go() { Dye.hum('wind', 0); cancelAnimationFrame(raf); if (Dye.moving()) { if (!ran) { view.above(); view.whenReady(function () { ran = true; view.drop(); run(); }); } else run(); } else { view.cancel(); view.still(); } }
+    function run() { last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
     function point(e) { view.point(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5); }
     var ro = new ResizeObserver(view.size); ro.observe(box);
     var eye = new IntersectionObserver(function (l) { seen = l[l.length - 1].isIntersecting; }); eye.observe(box);
+    if (Dye.moving()) view.above(); // 第一格就不能是落定的樣子，不然看起來像瞬移
     view.size(); go();
     document.addEventListener('dye-motion', go); addEventListener('pointermove', point, { passive: true });
-    return function () { cancelAnimationFrame(raf); Dye.hum('wind', 0); box.removeEventListener('pointerdown', down); box.removeEventListener('pointermove', drag); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up); box.removeEventListener('click', click); box.removeEventListener('keydown', key); ro.disconnect(); eye.disconnect(); document.removeEventListener('dye-motion', go); removeEventListener('pointermove', point); };
+    return function () { view.cancel(); cancelAnimationFrame(raf); Dye.hum('wind', 0); box.removeEventListener('pointerdown', down); box.removeEventListener('pointermove', drag); box.removeEventListener('pointerup', up); box.removeEventListener('pointercancel', up); box.removeEventListener('click', click); box.removeEventListener('keydown', key); ro.disconnect(); eye.disconnect(); document.removeEventListener('dye-motion', go); removeEventListener('pointermove', point); };
   });
 })();
