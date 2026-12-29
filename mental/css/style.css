@@ -1,4 +1,4 @@
-@font-face{font-family:"Display Ming";src:url(../fonts/display-900.woff2?v=5) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Display Ming";src:url(../fonts/display-900.woff2?v=6) format("woff2");font-weight:900;font-display:swap}
 @font-face{font-family:"Display Ming";src:url(../fonts/display-punct-a.woff2) format("woff2");font-weight:900;font-display:swap;unicode-range:U+FF08,U+FF09,U+FF01,U+FF1F}
 @font-face{font-family:"Display Ming";src:url(../fonts/display-punct-b.woff2) format("woff2");font-weight:900;font-display:swap;unicode-range:U+FF0C,U+FF1A}
 
@@ -228,10 +228,12 @@ html:not(.js) #loader{display:none}
 .s-head{position:relative;padding:44px var(--gut) 0;max-width:1400px;margin:auto}
 .s-head h1{font-size:clamp(3.0588em,7vw,6.1176em);transform:scaleY(1.12);transform-origin:0 100%;line-height:1.1}
 .s-head p{color:#d5cfc7;margin-top:12px}
-.submit{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:11px 22px 13px 24px;border-radius:99px;background:#f4e8d2;color:#140803;font:900 1.1765em/1.2 var(--ming);letter-spacing:.06em;text-decoration:none;box-shadow:3px 4px 0 var(--red);transition:background-color .2s,transform .2s}
-.submit:hover{background:#fff;transform:translate(-1px,-2px)}
-.submit:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
-.submit svg{width:20px;flex:none}
+.submit,#to-top{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:11px 22px 13px 24px;border-radius:99px;background:#f4e8d2;color:#140803;font:900 1.1765em/1.2 var(--ming);letter-spacing:.06em;text-decoration:none;box-shadow:3px 4px 0 var(--red);transition:background-color .2s,transform .2s}
+.submit:hover,#to-top:hover{background:#fff;transform:translate(-1px,-2px)}
+.submit:focus-visible,#to-top:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+.submit svg,#to-top svg{width:20px;flex:none}
+#to-top{margin:0;border:0;cursor:pointer}
+.to-top{position:relative;z-index:2;margin-top:84px;text-align:center}
 .tools{position:sticky;top:calc(var(--bar) + 14px);z-index:20;display:flex;justify-content:flex-end;padding:0 var(--gut);max-width:1400px;margin:-46px auto 0;pointer-events:none}
 #shuffle{pointer-events:auto;font:700 .9118em/1 var(--sans);color:#140803;background:#f0702a;border:0;border-radius:99px;padding:13px 20px 13px 16px;display:flex;align-items:center;gap:9px;cursor:pointer;box-shadow:3px 4px 0 rgba(233,220,196,.28);transition:background-color .2s}
 #shuffle:hover{background:#ff8d45}

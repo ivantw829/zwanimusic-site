@@ -270,6 +270,10 @@
     }, calm ? 0 : 320);
   });
 
+  $('#to-top').addEventListener('click', function () {
+    SND.play('close'); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); $('#view-stories').focus({ preventScroll: true });
+  });
+
   /* ── 投稿頁背景：遠、中、近三層，隨捲動用不同速度錯開，超出畫面就從另一端接回來 ── */
   (function () {
     var f = $('#float'), list = [], y = 0, last = 0, on = false;
