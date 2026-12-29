@@ -529,7 +529,7 @@ a.trilogy-go:hover::before, a.trilogy-go:focus-visible::before { background-size
 .trilogy-hand { display: none; }
 .trilogy-films { display: grid; margin-top: 2.5em; }
 .trilogy-films li { position: relative; }
-.trilogy-films li::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--rule); transform-origin: 0 50%; }
+.trilogy-films li::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: .1875em; background: var(--mark); transform-origin: 0 50%; }
 .trilogy-films li > * { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.125em; padding: 1em .25em; color: var(--soft); text-decoration: none; }
 .trilogy-films .no { grid-row: span 2; font-family: var(--ming); font-weight: 900; font-size: 2em; line-height: 1.1; color: var(--mark); }
 .trilogy-films b { color: var(--paper); font-size: 1.125em; line-height: 1.5; }
@@ -572,7 +572,6 @@ a.trilogy-go:hover::before, a.trilogy-go:focus-visible::before { background-size
   .trilogy-row { grid-template-columns: minmax(0, 1fr) 27em; gap: 4em; align-items: center; margin-top: 2.5em; }
   .trilogy-go { min-height: 9em; } .trilogy-go b { font-size: 2.75em; }
   .trilogy-films { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2em; margin-top: 4em; }
-  .trilogy-films li::before { height: .1875em; background: var(--mark); }
 }
 @media (min-width: 84em) {
   .trilogy h2 { font-size: 10.75em; }
@@ -902,7 +901,8 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
     .motion .trilogy-films li::before { animation: line-in .7s cubic-bezier(.2, .8, .2, 1) both; }
     .motion .gate, .motion .discord, .motion .video-grid li { animation: lift .6s cubic-bezier(.2, .8, .2, 1) both; }
     .motion :is(.trilogy, .trilogy-row, .trilogy-eye, .trilogy-films li, .gate, .discord, .video-grid li), .motion .trilogy :is(h2 i, .trilogy-eye *, .trilogy-intro, .trilogy-go, li::before) { animation-timeline: auto; animation-range: normal; }
-    .motion .trilogy.waiting :is(.trilogy-eye, .trilogy-eye *, h2 i), .motion .trilogy-row.waiting *, .motion .trilogy-films li.waiting::before, .motion :is(.gate, .discord, .video-grid li).waiting { animation-play-state: paused; }
+    .motion .trilogy-films li.waiting::before { animation: none; scale: 0 1; } /* 等的時候不掛動畫，進畫面才從頭畫線，不靠暫停再繼續 */
+    .motion .trilogy.waiting :is(.trilogy-eye, .trilogy-eye *, h2 i), .motion .trilogy-row.waiting *, .motion :is(.gate, .discord, .video-grid li).waiting { animation-play-state: paused; }
   }
 }
 /* 先把字和圖放好，背景裝飾才開始動（.settled 在頁面載完後加上） */
