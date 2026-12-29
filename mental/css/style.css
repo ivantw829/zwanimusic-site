@@ -518,15 +518,13 @@ dialog.win{position:fixed;inset:0;height:max-content}
 @media (orientation:portrait){.b-line{writing-mode:vertical-rl;text-indent:0;letter-spacing:.2em;font-size:min(4.6vh,7vw,2.3529em)}}
 .b-calm *{transition:none!important;animation:none!important}
 
-/* 手機和平板：同時在動的大圖太多時，瀏覽器會來不及把字畫出來。裝飾改成不動，文字不做淡入和模糊 */
+/* 手機和平板：動畫全部照播，只調整順序和做法。先放字、再放圖，圖好了（.settled）裝飾才開始動；離開畫面的（.away）先停 */
 @media (pointer:coarse),(max-width:760px){
-  .grain,.ghost,.a-rib,.tank-crystal,.bob,.spin,#loader-text{animation:none!important}
-  [data-z],.float img{will-change:auto}
+  html:not(.settled) :is(.grain,.ghost,.a-rib,.tank-crystal,.slip){animation-play-state:paused}
+  /* 整區遮罩會讓上千像素高的一大塊每格重畫，字就來不及出現。改用同底色的漸層蓋住底部，看起來一樣 */
   #view-home .art{-webkit-mask:none;mask:none}
-  .title b,.torn,.ring{filter:none}
-  .o3,.o4{display:none}
-  .slot.gone{filter:none}
-  #loader{filter:none}
-  #cut u{mix-blend-mode:normal}
-  .open .body span{opacity:1;filter:none;animation:none}
+  #view-home .art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(transparent,var(--ink))}
 }
+.away{animation-play-state:paused!important}
+/* 逐句浮現播完後，換回一般文字，不留幾百個圖層 */
+.open .body.read span{opacity:1;filter:none;animation:none}
