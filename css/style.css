@@ -889,11 +889,23 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
 @media (hover: none) and (max-width: 39.99em) { .tracklist > li:not(:has(:focus-visible))::after { width: var(--len); } }
 @media (max-width: 23em) { .site-header:not(.bare) .fx-controls { gap: 0; } .site-header:not(.bare) .fx-controls button { padding-inline: .3em; } }
 
-/* 手機和平板：文字一律待在定位，不跟著捲動飛進來。捲到一半停下來時，字會被推出畫面或被裁掉；整頁跳動的噪點和混色也會讓瀏覽器來不及把字畫出來 */
+/* 手機和平板：動畫和電腦版一樣，但不綁捲動進度，改成捲到時播一次、一定播完。綁捲動的話，手指停在哪裡，字就卡在飛到一半的地方。
+   .waiting 由 js/fx.js 加上，進到畫面才拿掉；沒有 js 就直接播完，不會有東西一直藏著 */
+@supports (animation-timeline: view()) {
+  @media (pointer: coarse), (max-width: 47.99em) {
+    .motion .trilogy-eye { animation: eye-open 1.1s cubic-bezier(.3, 0, .3, 1) both; }
+    .motion .trilogy-eye > img:first-child { animation: eye-near 1.5s cubic-bezier(.2, .7, .2, 1) both; }
+    .motion .trilogy-eye .slip { animation: eye-slip 9s ease-in-out 1.4s infinite, strip-in .6s cubic-bezier(.2, .7, .2, 1) .5s both; }
+    .motion .trilogy h2 i { animation: char-in .6s cubic-bezier(.2, .8, .2, 1.1) calc(.25s + var(--i) * 70ms) both; }
+    .motion .trilogy-intro { animation: side-in .6s cubic-bezier(.2, .8, .2, 1) both; }
+    .motion .trilogy-go { animation: tear-open .7s cubic-bezier(.3, .6, .2, 1) .15s both; }
+    .motion .trilogy-films li::before { animation: line-in .7s cubic-bezier(.2, .8, .2, 1) both; }
+    .motion .gate, .motion .discord, .motion .video-grid li { animation: lift .6s cubic-bezier(.2, .8, .2, 1) both; }
+    .motion :is(.trilogy, .trilogy-row, .trilogy-eye, .trilogy-films li, .gate, .discord, .video-grid li), .motion .trilogy :is(h2 i, .trilogy-eye *, .trilogy-intro, .trilogy-go, li::before) { animation-timeline: auto; animation-range: normal; }
+    .motion .trilogy.waiting :is(.trilogy-eye, .trilogy-eye *, h2 i), .motion .trilogy-row.waiting *, .motion .trilogy-films li.waiting::before, .motion :is(.gate, .discord, .video-grid li).waiting { animation-play-state: paused; }
+  }
+}
+/* 先把字和圖放好，背景裝飾才開始動（.settled 在頁面載完後加上） */
 @media (pointer: coarse), (max-width: 47.99em) {
-  .motion .trilogy :is(h2 i, .trilogy-intro, .trilogy-go, .trilogy-eye, .trilogy-eye > img, .trilogy-films li::before), .motion .trilogy-films li::before, .motion .gate, .motion .discord, .motion .video-grid li, .motion .platforms li { animation: none; }
-  .motion body::before, .motion .a-glitch, .motion .a-chain, .motion .a-blade, .motion .a-hand, .motion .ghosts, .motion .leak, .motion .tracklist > li::after, .cut::after { animation: none; }
-  .leak, .cut u { mix-blend-mode: normal; } .leak { opacity: .35; }
-  .hero h1 .fire, .trilogy h2 .fire { filter: none; }
-  .intro .loader, .loader p { animation-duration: 1.7s; }
+  .motion:not(.settled) :is(.a-glitch, .a-chain, .a-blade, .a-hand, .ghosts, .leak), .motion:not(.settled) body::before { animation-play-state: paused; }
 }

@@ -380,7 +380,7 @@
       if (document.querySelector('script[src="' + src + '"]')) return;
       var s = document.createElement('script'); s.src = src; s.async = false; document.head.appendChild(s);
     });
-    enterPage();
+    enterPage(); requestAnimationFrame(lineUp);
     var spot = hash && document.getElementById(hash.slice(1));
     if (spot && y == null) spot.scrollIntoView(); else scrollTo(0, y || 0);
     // 焦點移到新標題，報讀軟體才知道換頁了
@@ -458,7 +458,6 @@
 
   /* ---------- 景深：data-z 是捲動時和內容錯開的比例，正的在遠處、負的在眼前；data-depth 是跟著滑鼠偏移的像素 ---------- */
   var items = [], y = scrollY, tx = 0, ty = 0, mx = 0, my = 0, raf = 0;
-  var phone = matchMedia('(pointer: coarse), (max-width: 47.99em)'); // 手機不做景深，把力氣留給畫字
   function draw() {
     var k = innerWidth < 760 ? .6 : 1;
     items.forEach(function (o) {
@@ -476,10 +475,10 @@
     draw();
     if (!rest) raf = requestAnimationFrame(step);
   }
-  function stir() { if (!raf && motion && !phone.matches) raf = requestAnimationFrame(step); }
+  function stir() { if (!raf && motion) raf = requestAnimationFrame(step); }
   function measure() { // 每個素材捲到畫面中央時，剛好回到設計的位置
     items.forEach(function (o) { o.n.style.translate = 'none'; });
-    if (!motion || phone.matches) return;
+    if (!motion) return;
     items.forEach(function (o) { var r = o.n.getBoundingClientRect(); o.base = Math.max(0, r.top + scrollY + r.height / 2 - innerHeight / 2); });
     y = scrollY; draw();
   }
@@ -493,6 +492,20 @@
 
   /* ---------- 頁首 ---------- */
   var header;
+
+  /* 手機的進場動畫：捲到才播，播一次就到位。樣式在 style.css 最後面 */
+  var ARRIVE = '.trilogy, .trilogy-row, .trilogy-films li, .gate, .discord, .video-grid li';
+  var arrive = window.IntersectionObserver && new IntersectionObserver(function (list) {
+    list.forEach(function (e) { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.remove('waiting'); arrive.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -12% 0px' });
+  function lineUp() { // 還在畫面下方的才等，已經看得到的不要倒退重播
+    if (arrive) document.querySelectorAll(ARRIVE).forEach(function (n) { if (n.arrived) return; n.arrived = true; if (n.getBoundingClientRect().top > innerHeight * .88) { n.classList.add('waiting'); arrive.observe(n); } });
+  }
+  /* 字型和第一批圖片都好了，背景裝飾才開始動 */
+  function settle() { requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('settled'); }); }); }
+  var fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+  if (document.readyState === 'complete') fonts.then(settle); else addEventListener('load', function () { fonts.then(settle); });
+  setTimeout(settle, 5000); // 有圖一直載不完也不要永遠停著
 
   /* 不在畫面裡的區塊，動畫先停著 */
   var eye = window.IntersectionObserver && new IntersectionObserver(function (list) { list.forEach(function (e) { e.target.classList.toggle('away', !e.isIntersecting); }); }, { rootMargin: '150px' });
@@ -544,6 +557,7 @@
   current = { key: key(location.pathname), title: document.title, head: headOf(document), theme: root.dataset.theme || '', y: 0, parts: PARTS.map(function (s) { return document.querySelector(s); }) };
   pages[current.key] = Promise.resolve(current);
   enter(current);
+  requestAnimationFrame(lineUp);
 
   /* 開場字卡：點一下或按任何鍵就跳過 */
   function skip() { root.classList.remove('intro'); }

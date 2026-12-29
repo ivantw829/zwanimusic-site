@@ -3,7 +3,6 @@
   var root = document.documentElement, $ = function (s, p) { return (p || document).querySelector(s); };
   var SITE = window.SITE, LIB = window.STORIES || [];
   var SND = window.Sound || { play: function () {}, intro: function () {} };
-  var phone = matchMedia('(pointer:coarse),(max-width:760px)'); /* 手機不做景深和漂浮，把力氣留給畫字 */
   var calm = document.documentElement.classList.contains('calm');
   document.addEventListener('dye-motion', function () { calm = document.documentElement.classList.contains('calm'); });
 
@@ -39,6 +38,7 @@
     function leave() {
       if (done) return; done = true;
       root.classList.remove('loading'); box.classList.add('out');
+      settle();
       setTimeout(function () { box.remove(); }, 900);
       startSlots(); SND.intro();
     }
@@ -47,6 +47,16 @@
       box.classList.add('on');
       setTimeout(leave, SITE.loader.holdMs);
     });
+  })();
+
+  /* 加載畫面離開、圖片也載完後，背景裝飾才開始動；有圖一直載不完，最多等 4 秒 */
+  function settle() {
+    var go = function () { root.classList.add('settled'); };
+    if (document.readyState === 'complete') setTimeout(go, 300); else { addEventListener('load', go); setTimeout(go, 4000); }
+  }
+  if ('IntersectionObserver' in window) (function () {
+    var off = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('away', !e.isIntersecting); }); }, { rootMargin: '200px' });
+    document.querySelectorAll('.ghost,.a-rib,.tank-crystal,.spin,.eye .slip').forEach(function (n) { off.observe(n); });
   })();
 
   /* ── 分頁：切換時保留各自的捲動位置 ── */
@@ -134,9 +144,9 @@
       if (rest) y = scrollY;
       draw(); raf = rest ? 0 : requestAnimationFrame(step);
     }
-    function wake() { if (!calm && !phone.matches && !raf && current !== 'stories') raf = requestAnimationFrame(step); }
+    function wake() { if (!calm && !raf && current !== 'stories') raf = requestAnimationFrame(step); }
     function measure() {
-      if (calm || phone.matches) return;
+      if (calm) return;
       var vh = innerHeight;
       /* 每個元素捲到畫面中央時，剛好回到設計的位置 */
       items.forEach(function (o) {
@@ -221,6 +231,8 @@
     function toggle() {
       if (!body.firstChild) fill(body, s);
       var open = bob.classList.toggle('open');
+      clearTimeout(body.wait); body.classList.remove('read');
+      if (open) body.wait = setTimeout(function () { body.classList.add('read'); }, 180 + body.querySelectorAll('span').length * parseFloat(body.style.getPropertyValue('--step')) * 1000 + 700);
       h.setAttribute('aria-expanded', open); SND.play(open ? 'open' : 'close');
       if (!open && b.getBoundingClientRect().top < 70) scrollTo({ top: scrollY + b.getBoundingClientRect().top - 130, behavior: calm ? 'auto' : 'smooth' });
     }
@@ -287,16 +299,12 @@
       add('peony.webp', 680 * m, '-14%', .16, 0, 0, .42, 20, 900); add('column.webp', 300 * m, '64%', .1, 0, 0, .16, 0, 700);
       add('ribbon1.webp', 860 * m, '62%', .34, 0, 0, .5, 200, 1200); add('ribbon2.webp', 720 * m, '-20%', .5, 0, 0, .42, 12, 1700); add('thorn.webp', 620 * m, '66%', .72, 0, 0, .5, 100, 1500);
       list[0].y = .3; list[1].y = .05; list[2].y = .02; list[3].y = .5; list[4].y = .55;
-      if (phone.matches) return;
       for (i = 0; i < 6; i++) add('bubble.webp', rand(18, 44), rand(2, 96) + '%', .22, rand(5, 11), .5, .55, 0);
       for (i = 0; i < 4; i++) add(i % 2 ? 'orb2.webp' : 'bubble.webp', rand(70, 120) * m, rand(-2, 94) + '%', .55, rand(10, 18), 0, .75, 0);
       add('orb2.webp', 250 * m, '-7%', 1.35, 22, 5, .7, 0, 500); add('bubble.webp', 300 * m, '88%', 1.55, 26, 6, .65, 0, 900);
     }
     function tick(t) {
       if (calm) { on = false; last = 0; return; }
-      if (phone.matches) { /* 只擺好位置，不逐格更新 */
-        on = false; list.forEach(function (o) { o.n.style.transform = 'translate3d(0,' + (o.y * innerHeight).toFixed() + 'px,0) rotate(' + o.rot + 'deg)'; }); return;
-      }
       requestAnimationFrame(tick);
       if (current !== 'stories' || document.hidden) { last = 0; return; }
       var dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t; if (!dt) y = scrollY;
