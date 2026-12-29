@@ -500,3 +500,16 @@ dialog.win{position:fixed;inset:0;height:max-content}
 .b-say .b-type{opacity:1;transition:opacity 3s ease-in-out}
 @media (orientation:portrait){.b-line{writing-mode:vertical-rl;text-indent:0;letter-spacing:.2em;font-size:min(4.6vh,7vw,2.3529em)}}
 .b-calm *{transition:none!important;animation:none!important}
+
+/* 手機和平板：同時在動的大圖太多時，瀏覽器會來不及把字畫出來。裝飾改成不動，文字不做淡入和模糊 */
+@media (pointer:coarse),(max-width:760px){
+  .grain,.ghost,.a-rib,.tank-crystal,.bob,.spin,#loader-text{animation:none!important}
+  [data-z],.float img{will-change:auto}
+  #view-home .art{-webkit-mask:none;mask:none}
+  .title b,.torn,.ring{filter:none}
+  .o3,.o4{display:none}
+  .slot.gone{filter:none}
+  #loader{filter:none}
+  #cut u{mix-blend-mode:normal}
+  .open .body span{opacity:1;filter:none;animation:none}
+}
