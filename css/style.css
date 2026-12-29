@@ -529,7 +529,7 @@ a.trilogy-go:hover::before, a.trilogy-go:focus-visible::before { background-size
 .trilogy-hand { display: none; }
 .trilogy-films { display: grid; margin-top: 2.5em; }
 .trilogy-films li { position: relative; }
-.trilogy-films li::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: .1875em; background: var(--mark); transform-origin: 0 50%; }
+.trilogy-films li::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: .1875em; background: linear-gradient(var(--mark), var(--mark)) 0 0 / 100% 100% no-repeat; }
 .trilogy-films li > * { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 1.125em; padding: 1em .25em; color: var(--soft); text-decoration: none; }
 .trilogy-films .no { grid-row: span 2; font-family: var(--ming); font-weight: 900; font-size: 2em; line-height: 1.1; color: var(--mark); }
 .trilogy-films b { color: var(--paper); font-size: 1.125em; line-height: 1.5; }
@@ -550,7 +550,7 @@ a.trilogy-go:hover::before, a.trilogy-go:focus-visible::before { background-size
   @keyframes side-in { from { transform: translateX(-3em); } }
   @keyframes tear-open { from { clip-path: inset(-1em 100% -1em -1em); transform: translateX(3em); } to { clip-path: inset(-1em); transform: none; } }
   @keyframes hand-in { from { translate: 26em 6em; } }
-  @keyframes line-in { from { scale: 0 1; } }
+  @keyframes line-in { from { background-size: 0 100%; } } /* 不用 scale：會多出圖層，旁邊的字在記憶體少的手機上會整塊不見 */
   .trilogy { view-timeline: --trilogy; }
   .motion .trilogy-eye { animation: eye-open cubic-bezier(.3, 0, .3, 1) both; animation-timeline: --trilogy; animation-range: cover 4% cover 36%; }
   .motion .trilogy-eye > img:first-child { animation: eye-near ease-out both; animation-timeline: --trilogy; animation-range: cover 4% cover 46%; }
@@ -679,6 +679,7 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
 
 /* 畫面外的動畫先停著，省電 */
 .away .art *, .away .platforms li { animation-play-state: paused !important; }
+.away .art { visibility: hidden; } /* 離開畫面的大圖不佔顯示記憶體，留給正在看的字 */
 
 /* 換到新頁面時，在 js/fx.js 接手之前先蓋著，畫面才不會閃。程式沒載入的話會自己消失 */
 .arriving::after { content: ""; position: fixed; inset: 0; z-index: 74; background: #070504 url("../images/fx/grain.webp"); pointer-events: none; animation: uncover 2s steps(1) forwards; }
@@ -889,19 +890,20 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
 @media (max-width: 23em) { .site-header:not(.bare) .fx-controls { gap: 0; } .site-header:not(.bare) .fx-controls button { padding-inline: .3em; } }
 
 /* 手機和平板：動畫和電腦版一樣，但不綁捲動進度，改成捲到時播一次、一定播完。綁捲動的話，手指停在哪裡，字就卡在飛到一半的地方。
+   播完就放掉（backwards，不用 both），不留圖層；記憶體少的手機圖層一多，整塊字會消失。
    .waiting 由 js/fx.js 加上，進到畫面才拿掉；沒有 js 就直接播完，不會有東西一直藏著 */
 @supports (animation-timeline: view()) {
   @media (pointer: coarse), (max-width: 47.99em) {
-    .motion .trilogy-eye { animation: eye-open 1.1s cubic-bezier(.3, 0, .3, 1) both; }
-    .motion .trilogy-eye > img:first-child { animation: eye-near 1.5s cubic-bezier(.2, .7, .2, 1) both; }
-    .motion .trilogy-eye .slip { animation: eye-slip 9s ease-in-out 1.4s infinite, strip-in .6s cubic-bezier(.2, .7, .2, 1) .5s both; }
-    .motion .trilogy h2 i { animation: char-in .6s cubic-bezier(.2, .8, .2, 1.1) calc(.25s + var(--i) * 70ms) both; }
-    .motion .trilogy-intro { animation: side-in .6s cubic-bezier(.2, .8, .2, 1) both; }
-    .motion .trilogy-go { animation: tear-open .7s cubic-bezier(.3, .6, .2, 1) .15s both; }
-    .motion .trilogy-films li::before { animation: line-in .7s cubic-bezier(.2, .8, .2, 1) both; }
-    .motion .gate, .motion .discord, .motion .video-grid li { animation: lift .6s cubic-bezier(.2, .8, .2, 1) both; }
+    .motion .trilogy-eye { animation: eye-open 1.1s cubic-bezier(.3, 0, .3, 1) backwards; }
+    .motion .trilogy-eye > img:first-child { animation: eye-near 1.5s cubic-bezier(.2, .7, .2, 1) backwards; }
+    .motion .trilogy-eye .slip { animation: eye-slip 9s ease-in-out 1.4s infinite, strip-in .6s cubic-bezier(.2, .7, .2, 1) .5s backwards; }
+    .motion .trilogy h2 i { animation: char-in .6s cubic-bezier(.2, .8, .2, 1.1) calc(.25s + var(--i) * 70ms) backwards; }
+    .motion .trilogy-intro { animation: side-in .6s cubic-bezier(.2, .8, .2, 1) backwards; }
+    .motion .trilogy-go { animation: tear-open .7s cubic-bezier(.3, .6, .2, 1) .15s backwards; }
+    .motion .trilogy-films li::before { animation: line-in .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+    .motion .gate, .motion .discord, .motion .video-grid li { animation: lift .6s cubic-bezier(.2, .8, .2, 1) backwards; }
     .motion :is(.trilogy, .trilogy-row, .trilogy-eye, .trilogy-films li, .gate, .discord, .video-grid li), .motion .trilogy :is(h2 i, .trilogy-eye *, .trilogy-intro, .trilogy-go, li::before) { animation-timeline: auto; animation-range: normal; }
-    .motion .trilogy-films li.waiting::before { animation: none; scale: 0 1; } /* 等的時候不掛動畫，進畫面才從頭畫線，不靠暫停再繼續 */
+    .motion .trilogy-films li.waiting::before { animation: none; background-size: 0 100%; } /* 等的時候不掛動畫，進畫面才從頭畫線，不靠暫停再繼續 */
     .motion .trilogy.waiting :is(.trilogy-eye, .trilogy-eye *, h2 i), .motion .trilogy-row.waiting *, .motion :is(.gate, .discord, .video-grid li).waiting { animation-play-state: paused; }
   }
 }
