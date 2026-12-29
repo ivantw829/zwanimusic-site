@@ -508,7 +508,7 @@
   setTimeout(settle, 5000); // 有圖一直載不完也不要永遠停著
 
   /* 不在畫面裡的區塊，動畫先停著 */
-  var eye = window.IntersectionObserver && new IntersectionObserver(function (list) { list.forEach(function (e) { e.target.classList.toggle('away', !e.isIntersecting); }); }, { rootMargin: '150px' });
+  var eye = window.IntersectionObserver && new IntersectionObserver(function (list) { list.forEach(function (e) { e.target.classList.toggle('away', !e.isIntersecting); }); }, { rootMargin: '500px' });
 
   /* ---------- 開關 ---------- */
   var box = document.createElement('div');

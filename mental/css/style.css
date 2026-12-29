@@ -256,7 +256,7 @@ html:not(.js) #loader{display:none}
 .lane{display:flex;flex-direction:column;gap:64px;min-width:0}
 .lane:nth-child(2){margin-top:96px}.lane:nth-child(3){margin-top:34px}
 .bob{animation:bob var(--dur,9s) ease-in-out var(--del,0s) infinite alternate;animation-play-state:paused;width:var(--w,100%);margin-left:var(--ml,0)}
-.bob.live{animation-play-state:running}
+.bob.live{animation-play-state:running}.bob:not(.live){animation:none}
 .bob.open{width:100%;margin-left:0;animation-play-state:paused}
 @keyframes bob{from{transform:translate(-5px,7px) rotate(-.5deg)}to{transform:translate(6px,-9px) rotate(.6deg)}}
 .bub{padding:36px clamp(36px,3vw,44px) 38px;cursor:pointer;transition:opacity .3s,scale .35s cubic-bezier(.3,1.4,.5,1)}
@@ -432,7 +432,18 @@ html:not(.js) #loader{display:none}
   .tri .date{order:-1;padding:0;margin-bottom:6px}
   .links{grid-template-columns:1fr}
   .about-art{opacity:.17}
-  .tools{margin-top:-46px}.pool{margin-top:36px}.find{margin-top:22px}.find-box{flex-basis:100%}
+  /* 投稿頁：兩顆投稿按鈕並排，刷新縮成圓鈕放在搜尋列右邊，往下捲才不會蓋住泡泡的標題 */
+  .s-head{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:14px}
+  .s-head h1,.s-head p{grid-column:1/-1}
+  .s-head .submit,.s-head #erase{justify-content:center;gap:8px;margin:26px 0 0;padding:12px 18px 13px;font-size:1em;white-space:nowrap}
+  .s-head svg{width:18px}
+  .tools{height:48px;margin:28px auto -48px}
+  #shuffle{width:48px;height:48px;padding:0;justify-content:center;gap:0;font-size:0}
+  #shuffle svg{width:22px}
+  .find{min-height:48px;margin-top:0;padding-right:calc(var(--gut) + 66px)}.find-box{flex-basis:100%}
+  .pool{margin-top:40px}
+  /* 主頁：背景的花和緞帶在手機會擠到字的正後方，墊一塊和電腦版一樣的黑，兩側仍看得到圖 */
+  .sub::before{content:"";position:absolute;z-index:-1;left:52px;right:52px;top:18px;bottom:-138px;background:rgba(7,5,4,.92);box-shadow:0 0 30px 34px rgba(7,5,4,.92);pointer-events:none}
   .lane{gap:44px}
   .bub{padding:32px 34px}
   .opt{padding:24px 36px;min-height:96px}.opts{gap:14px}.game-art{opacity:.34}.game-art .q5{display:none}.level b{font-size:1.2em}.done .game-art{opacity:.08}.sheet{padding:24px 16px;margin:0 -8px}.r-map{grid-template-columns:repeat(5,1fr)}.r-opts li{padding:11px 12px;gap:11px}.r-opts em{max-width:4.6em;text-align:right}.game-art .q2{width:560px}.stars svg{width:26px;height:26px}.verdict{padding:20px 18px 24px}
@@ -441,14 +452,13 @@ html:not(.js) #loader{display:none}
 .calm *,.calm *::before,.calm *::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important;animation-delay:0s!important}
 .calm .spin use{opacity:.9}
 .calm .float,.calm .slam{display:none}
-@media (max-width:360px){.tools{margin-top:14px}.fx-controls button{padding-inline:.4em}}
+@media (max-width:374px){.s-head svg{display:none}.fx-controls button{padding-inline:.4em}}
 
 /* ───── 刪除投稿：老電腦的錯誤視窗，換成這個網站的紙色和橘紅 ───── */
 /* 和「我要投稿」同一套：同字體、同大小、同樣的硬陰影，只把底色反過來 */
 #erase{display:inline-flex;align-items:center;gap:10px;margin:22px 0 0 18px;padding:11px 22px 13px 24px;border:0;border-radius:99px;background:#3a1a0e;color:#f4e8d2;font:900 1.1765em/1.2 var(--ming);letter-spacing:.06em;vertical-align:bottom;box-shadow:3px 4px 0 #cdbfa6;cursor:pointer;transition:background-color .2s,transform .2s}
 #erase:hover{background:#55250f;transform:translate(-1px,-2px)}
 #erase svg{width:20px;flex:none}
-@media (max-width:760px){#erase{display:flex;margin:16px 0 0}}
 .win{width:min(33em,calc(100vw - 48px));max-height:calc(100vh - 40px);overflow:auto;margin:auto;padding:5px;border:2px solid #e9dcc4;border-radius:0;background:url(../assets/win-tone.webp) right bottom/min(100%,34em) auto no-repeat,#0d0806;color:var(--paper);font:400 1em/1.75 var(--sans);box-shadow:inset 0 0 0 1px #4a3a2e,9px 10px 0 rgba(233,220,196,.26)}
 /* 字多的視窗，網點縮小，不要疊到字 */
 .win.w-mail{background-size:min(62%,20em) auto}
@@ -525,6 +535,6 @@ dialog.win{position:fixed;inset:0;height:max-content}
   #view-home .art{-webkit-mask:none;mask:none}
   #view-home .art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(transparent,var(--ink))}
 }
-.away{animation-play-state:paused!important}
+.away{animation-play-state:paused!important;visibility:hidden}
 /* 逐句浮現播完後，換回一般文字，不留幾百個圖層 */
 .open .body.read span{opacity:1;filter:none;animation:none}

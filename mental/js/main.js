@@ -55,8 +55,8 @@
     if (document.readyState === 'complete') setTimeout(go, 300); else { addEventListener('load', go); setTimeout(go, 4000); }
   }
   if ('IntersectionObserver' in window) (function () {
-    var off = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('away', !e.isIntersecting); }); }, { rootMargin: '200px' });
-    document.querySelectorAll('.ghost,.a-rib,.tank-crystal,.spin,.eye .slip').forEach(function (n) { off.observe(n); });
+    var off = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('away', !e.isIntersecting); }); }, { rootMargin: '500px' });
+    document.querySelectorAll('.art img,.ghost,.tank-crystal,.spin,.eye .slip').forEach(function (n) { off.observe(n); });
   })();
 
   /* ── 分頁：切換時保留各自的捲動位置 ── */
