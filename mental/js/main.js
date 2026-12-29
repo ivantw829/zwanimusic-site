@@ -200,7 +200,7 @@
     box.style.setProperty('--step', Math.min(.16, 2 / Math.max(1, n)) + 's');
   }
   function bubble(s) {
-    var bob = el('div', 'bob'), b = el('article', 'bub glass k' + (1 + Math.floor(Math.random() * 3))), h = el('button', 'head'), fold = el('div', 'fold'), clip = el('div'), body = el('div', 'body');
+    var bob = el('div', 'bob'), b = el('article', 'bub glass k' + (1 + Math.floor(Math.random() * 3))), h = el('button', 'head'), line = el('span', 'line', oneLine(s)), fold = el('div', 'fold'), clip = el('div'), body = el('div', 'body');
     var w = rand(84, 100);
     bob.style.cssText = '--w:' + w.toFixed(1) + '%;--ml:' + rand(0, 100 - w).toFixed(1) + '%;--dur:' + rand(6, 11).toFixed(1) + 's;--del:-' + rand(0, 10).toFixed(1) + 's';
     h.type = 'button'; h.setAttribute('aria-expanded', 'false');
@@ -211,7 +211,7 @@
     if (s.demo) h.append(el('span', 'tag demo', '示範'));
     if (s.cut) h.append(el('span', 'tag demo', '經刪減處理'));
     (s.notes || []).forEach(function (t) { h.append(el('span', 'tag', t)); });
-    h.append(el('span', 't', s.title), el('span', 'line', oneLine(s)));
+    h.append(el('span', 't', s.title), line); bob.line = line;
     clip.append(body); fold.append(clip); b.append(h, fold); bob.append(b);
     b.addEventListener('click', function () {
       var sel = getSelection();
@@ -227,11 +227,34 @@
     if (seen) seen.observe(bob); else bob.classList.add('live');
     return bob;
   }
+  /* 搜尋：只在這台裝置上比對，不記錄也不送出。空格隔開的詞要全部符合 */
+  var find = $('#find'), q = $('#q'), qClear = $('#q-clear'), qCount = $('#q-count'), terms = [];
+  function plain(t) { return t.toLowerCase().replace(/臺/g, '台').replace(/[\uff01-\uff5e]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); }); }
+  LIB.forEach(function (s) { s.hay = plain([s.title, s.body, { self: '病友自述', other: '旁人見聞' }[s.kind] || '', s.cut ? '經刪減處理' : ''].concat(s.notes || []).join('\n')); });
+  function hit(s) { return terms.every(function (t) { return s.hay.indexOf(t) >= 0; }); }
+  /* 搜到內文時，泡泡上的那行字改成符合的那一段 */
+  function preview(s, line) {
+    var body = s.body.replace(/\s+/g, ' '), low = plain(body), at = -1, len = 0;
+    terms.forEach(function (t) { var i = low.indexOf(t); if (at < 0 && i >= 0) { at = i; len = t.length; } });
+    if (at < 0) { line.textContent = oneLine(s); return; }
+    var from = Math.max(0, at - 5);
+    line.replaceChildren((from ? '…' : '') + body.slice(from, at), el('mark', '', body.slice(at, at + len)), body.slice(at + len, at + 80));
+  }
+  function search() {
+    terms = plain(q.value).split(/\s+/).filter(Boolean); qClear.hidden = !q.value; lay();
+    var n = order.filter(hit).length;
+    qCount.textContent = !terms.length ? '' : n ? '找到 ' + n + ' 篇' : '沒有符合的投稿，換個詞試試。';
+  }
+  q.addEventListener('input', function (e) { if (!e.isComposing) search(); });
+  q.addEventListener('compositionend', search);
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.isComposing && q.value) { e.preventDefault(); q.value = ''; search(); } });
+  qClear.addEventListener('click', function () { q.value = ''; search(); q.focus(); });
+  find.addEventListener('submit', function (e) { e.preventDefault(); q.blur(); });
   function lay() {
     var lanes = []; pool.replaceChildren();
     for (var i = 0; i < cols; i++) { var l = el('div', 'lane'); lanes.push(l); pool.append(l); }
     pool.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
-    order.forEach(function (s, i) { lanes[i % cols].append(nodes[s.id] || (nodes[s.id] = bubble(s))); });
+    order.filter(hit).forEach(function (s, i) { var n = nodes[s.id] || (nodes[s.id] = bubble(s)); preview(s, n.line); lanes[i % cols].append(n); });
   }
   function fit() { var c = innerWidth >= 1100 ? 3 : innerWidth >= 700 ? 2 : 1; if (c !== cols) { cols = c; lay(); } }
   addEventListener('resize', fit); fit();
