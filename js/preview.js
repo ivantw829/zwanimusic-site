@@ -25,7 +25,7 @@
         var d = document.createElement('details'), s = document.createElement('summary'), p = document.createElement('p');
         s.textContent = '歌詞文字版（無障礙）'; p.className = 'lyrics'; p.textContent = words; d.append(s, p); lyrics.append(d);
       }
-      audio.src = 'audio/' + id + '.mp3?v=2'; audio.volume = volume.value / 100; // 換音檔時把 v 加一，免得瀏覽器放舊的
+      audio.src = 'audio/' + id + '.mp3?v=3'; audio.volume = volume.value / 100; // 換音檔時把 v 加一，免得瀏覽器放舊的
       draw(); box.showModal(); title.focus(); play();
     }
 
