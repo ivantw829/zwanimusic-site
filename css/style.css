@@ -343,6 +343,9 @@ main section { position: relative; }
 .case { position: relative; z-index: 1; width: 100%; height: 24em; }
 .case canvas, .case-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .case.live .case-still { visibility: hidden; }
+/* 載入時先不放靜態圖，不然會先看到一個、消失、再掉下另一個。沒有 WebGL 才顯示；程式一直沒載到，12 秒後也會顯示 */
+.motion .case:not(.no-gl) .case-still { animation: still-in .6s 12s both; }
+@keyframes still-in { from { opacity: 0; } to { opacity: 1; } }
 .case.live { cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } .case.live.held { cursor: grabbing; }
 .album-hero > .wrap { pointer-events: none; } .album-hero > .wrap > * { pointer-events: auto; }
 .case:focus-visible { outline: none; box-shadow: none; } .case:focus-visible::after { content: ""; position: absolute; inset: .5em 1em; border: .1875em solid var(--accent); outline: .1875em solid #000; pointer-events: none; } /* 焦點框只框住盒子 */

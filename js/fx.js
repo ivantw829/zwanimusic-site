@@ -353,9 +353,14 @@
       var doc = new DOMParser().parseFromString(html, 'text/html');
       var parts = PARTS.map(function (s) { return doc.querySelector(s); });
       if (parts.indexOf(null) >= 0) throw new Error('parts');
+      var need = Array.prototype.map.call(doc.querySelectorAll('head script[src]'), function (s) { return s.getAttribute('src'); });
+      need.forEach(function (src) { // 那一頁的程式也先抓，點下去才不用等
+        if (document.querySelector('script[src="' + src + '"], link[rel="preload"][href="' + src + '"]')) return;
+        var l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = src; document.head.appendChild(l);
+      });
       return {
         key: k, title: doc.title, head: headOf(doc), theme: doc.documentElement.dataset.theme || '', y: 0, parts: parts.map(function (n) { return document.adoptNode(n); }),
-        scripts: Array.prototype.map.call(doc.querySelectorAll('head script[src]'), function (s) { return s.getAttribute('src'); })
+        scripts: need
       };
     });
     pages[k].catch(function () { delete pages[k]; });
