@@ -209,6 +209,7 @@
     var who = { self: '病友自述', other: '旁人見聞' }[s.kind];
     if (who) h.append(el('span', 'tag who ' + s.kind, who));
     if (s.demo) h.append(el('span', 'tag demo', '示範'));
+    if (s.cut) h.append(el('span', 'tag demo', '經刪減處理'));
     (s.notes || []).forEach(function (t) { h.append(el('span', 'tag', t)); });
     h.append(el('span', 't', s.title), el('span', 'line', oneLine(s)));
     clip.append(body); fold.append(clip); b.append(h, fold); bob.append(b);
