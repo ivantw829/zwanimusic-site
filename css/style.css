@@ -885,3 +885,12 @@ kbd { padding: .1em .5em; border: 1px solid var(--cream); border-radius: .25em; 
 }
 @media (hover: none) and (max-width: 39.99em) { .tracklist > li:not(:has(:focus-visible))::after { width: var(--len); } }
 @media (max-width: 23em) { .site-header:not(.bare) .fx-controls { gap: 0; } .site-header:not(.bare) .fx-controls button { padding-inline: .3em; } }
+
+/* 手機和平板：文字一律待在定位，不跟著捲動飛進來。捲到一半停下來時，字會被推出畫面或被裁掉；整頁跳動的噪點和混色也會讓瀏覽器來不及把字畫出來 */
+@media (pointer: coarse), (max-width: 47.99em) {
+  .motion .trilogy :is(h2 i, .trilogy-intro, .trilogy-go, .trilogy-eye, .trilogy-eye > img, .trilogy-films li::before), .motion .trilogy-films li::before, .motion .gate, .motion .discord, .motion .video-grid li, .motion .platforms li { animation: none; }
+  .motion body::before, .motion .a-glitch, .motion .a-chain, .motion .a-blade, .motion .a-hand, .motion .ghosts, .motion .leak, .motion .tracklist > li::after, .cut::after { animation: none; }
+  .leak, .cut u { mix-blend-mode: normal; } .leak { opacity: .35; }
+  .hero h1 .fire, .trilogy h2 .fire { filter: none; }
+  .intro .loader, .loader p { animation-duration: 1.7s; }
+}

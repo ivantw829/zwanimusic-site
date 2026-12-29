@@ -453,6 +453,7 @@
 
   /* ---------- 景深：data-z 是捲動時和內容錯開的比例，正的在遠處、負的在眼前；data-depth 是跟著滑鼠偏移的像素 ---------- */
   var items = [], y = scrollY, tx = 0, ty = 0, mx = 0, my = 0, raf = 0;
+  var phone = matchMedia('(pointer: coarse), (max-width: 47.99em)'); // 手機不做景深，把力氣留給畫字
   function draw() {
     var k = innerWidth < 760 ? .6 : 1;
     items.forEach(function (o) {
@@ -470,10 +471,10 @@
     draw();
     if (!rest) raf = requestAnimationFrame(step);
   }
-  function stir() { if (!raf && motion) raf = requestAnimationFrame(step); }
+  function stir() { if (!raf && motion && !phone.matches) raf = requestAnimationFrame(step); }
   function measure() { // 每個素材捲到畫面中央時，剛好回到設計的位置
     items.forEach(function (o) { o.n.style.translate = 'none'; });
-    if (!motion) return;
+    if (!motion || phone.matches) return;
     items.forEach(function (o) { var r = o.n.getBoundingClientRect(); o.base = Math.max(0, r.top + scrollY + r.height / 2 - innerHeight / 2); });
     y = scrollY; draw();
   }

@@ -3,6 +3,7 @@
   var root = document.documentElement, $ = function (s, p) { return (p || document).querySelector(s); };
   var SITE = window.SITE, LIB = window.STORIES || [];
   var SND = window.Sound || { play: function () {}, intro: function () {} };
+  var phone = matchMedia('(pointer:coarse),(max-width:760px)'); /* 手機不做景深和漂浮，把力氣留給畫字 */
   var calm = document.documentElement.classList.contains('calm');
   document.addEventListener('dye-motion', function () { calm = document.documentElement.classList.contains('calm'); });
 
@@ -133,9 +134,9 @@
       if (rest) y = scrollY;
       draw(); raf = rest ? 0 : requestAnimationFrame(step);
     }
-    function wake() { if (!calm && !raf && current !== 'stories') raf = requestAnimationFrame(step); }
+    function wake() { if (!calm && !phone.matches && !raf && current !== 'stories') raf = requestAnimationFrame(step); }
     function measure() {
-      if (calm) return;
+      if (calm || phone.matches) return;
       var vh = innerHeight;
       /* 每個元素捲到畫面中央時，剛好回到設計的位置 */
       items.forEach(function (o) {
@@ -258,12 +259,16 @@
       add('peony.webp', 680 * m, '-14%', .16, 0, 0, .42, 20, 900); add('column.webp', 300 * m, '64%', .1, 0, 0, .16, 0, 700);
       add('ribbon1.webp', 860 * m, '62%', .34, 0, 0, .5, 200, 1200); add('ribbon2.webp', 720 * m, '-20%', .5, 0, 0, .42, 12, 1700); add('thorn.webp', 620 * m, '66%', .72, 0, 0, .5, 100, 1500);
       list[0].y = .3; list[1].y = .05; list[2].y = .02; list[3].y = .5; list[4].y = .55;
+      if (phone.matches) return;
       for (i = 0; i < 6; i++) add('bubble.webp', rand(18, 44), rand(2, 96) + '%', .22, rand(5, 11), .5, .55, 0);
       for (i = 0; i < 4; i++) add(i % 2 ? 'orb2.webp' : 'bubble.webp', rand(70, 120) * m, rand(-2, 94) + '%', .55, rand(10, 18), 0, .75, 0);
       add('orb2.webp', 250 * m, '-7%', 1.35, 22, 5, .7, 0, 500); add('bubble.webp', 300 * m, '88%', 1.55, 26, 6, .65, 0, 900);
     }
     function tick(t) {
       if (calm) { on = false; last = 0; return; }
+      if (phone.matches) { /* 只擺好位置，不逐格更新 */
+        on = false; list.forEach(function (o) { o.n.style.transform = 'translate3d(0,' + (o.y * innerHeight).toFixed() + 'px,0) rotate(' + o.rot + 'deg)'; }); return;
+      }
       requestAnimationFrame(tick);
       if (current !== 'stories' || document.hidden) { last = 0; return; }
       var dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t; if (!dt) y = scrollY;
