@@ -521,22 +521,18 @@ fieldset input:checked + label { border-color: var(--hot); background: #3a1807; 
 .trilogy h2 .fire { text-shadow: none; filter: drop-shadow(0 0 .1em #050403); }
 .trilogy-row { position: relative; display: grid; gap: 1.75em; margin-top: 2em; }
 .trilogy-intro { margin: 0; max-width: 34em; }
-/* 三部曲入口按鈕：上層橘紙，下層一張錯開的深色紙當厚度，右邊黑色撕紙放箭頭。滑過往下壓一點，按下去整張壓平 */
+/* 三部曲入口按鈕：上層橘紙，下層一張錯開的深色紙當厚度。滑過往下壓一點，按下去整張壓平 */
 .trilogy-go { --d: .5em; position: relative; isolation: isolate; display: grid; margin: 0 0 var(--d); color: #140803; text-decoration: none; }
 .trilogy-go::after { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-b); background: #8f3410; transform: translate(.25em, var(--d)); }
-.trilogy-go > span { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 7em; }
+.trilogy-go > span { position: relative; isolation: isolate; display: grid; place-items: center; min-height: 7em; padding: 1.5em 1.25em; }
 .trilogy-go > span::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-a); background: linear-gradient(#fff4e2, #fff4e2) 0 100% / 100% 0 no-repeat #f0702a; }
-.trilogy-go b { padding-left: .5em; font-family: var(--ming); font-weight: 900; font-size: 2em; line-height: 1.2; letter-spacing: .04em; text-align: center; }
-.trilogy-go i { align-self: stretch; display: grid; place-items: center; width: 5.25em; margin: 1.125em 1.25em 1.125em .5em; clip-path: var(--cut-b); background: #140803; color: #ff983c; }
-.trilogy-go svg { width: 3.5em; height: 3.5em; fill: currentColor; }
+.trilogy-go b { font-family: var(--ming); font-weight: 900; font-size: 2em; line-height: 1.2; letter-spacing: .04em; text-align: center; }
 a.trilogy-go:hover > span::before, a.trilogy-go:focus-visible > span::before { background-size: 100% 100%; }
 a.trilogy-go:hover { color: #140803; }
 .trilogy-go:hover > span { transform: translate(.08em, .18em); }
 .trilogy-go:active > span { transform: translate(.25em, var(--d)); }
 .motion .trilogy-go > span { transition: transform .18s ease-out; }
 .motion .trilogy-go > span::before { transition: background-size .45s var(--flow); }
-.motion .trilogy-go svg { transition: transform .35s var(--flow); }
-.motion .trilogy-go:hover svg, .motion .trilogy-go:focus-visible svg { transform: translateX(.35em); }
 .trilogy-hand { display: none; }
 .trilogy-films { display: grid; margin-top: 2.5em; }
 .trilogy-films li { position: relative; }
@@ -581,7 +577,7 @@ a.trilogy-go:hover { color: #140803; }
   .trilogy-eye { left: 0; width: 100%; margin: 0; } .trilogy-eye img { width: max(92em, 100%); max-width: none; margin-left: min(0em, (100vw - 92em) / 2); } .trilogy-eye > img:first-child { height: 26.6em; object-fit: cover; object-position: 50% 42%; }
   .trilogy h2 { font-size: 7.75em; }
   .trilogy-row { grid-template-columns: minmax(0, 1fr) 27em; gap: 4em; align-items: center; margin-top: 2.5em; }
-  .trilogy-go > span { min-height: 9em; } .trilogy-go b { font-size: 2.75em; } .trilogy-go i { width: 6.5em; } .trilogy-go svg { width: 4.5em; height: 4.5em; }
+  .trilogy-go > span { min-height: 9em; } .trilogy-go b { font-size: 2.75em; }
   .trilogy-films { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2em; margin-top: 4em; }
 }
 @media (min-width: 84em) {
