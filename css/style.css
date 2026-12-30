@@ -20,9 +20,9 @@
 /* 主頁「精神疾病三部曲」大標和按鈕用的字，免得為了這幾個字下載上面那份 1.2 MB 的備用字型 */
 @font-face {
   font-family: "Display Ming"; /* 源流明體 Heavy 子集，SIL OFL 授權 */
-  src: url("../fonts/ming-trilogy.woff2?v=7") format("woff2");
+  src: url("../fonts/ming-trilogy.woff2?v=8") format("woff2");
   font-weight: 900; font-display: swap;
-  unicode-range: U+4E09,U+516C,U+5373,U+5C07,U+6B23,U+75BE,U+75C5,U+795E,U+8CDE,U+958B;
+  unicode-range: U+4E09,U+516C,U+5373,U+5C07,U+64CA,U+6B23,U+75BE,U+75C5,U+795E,U+8CDE,U+958B,U+9EDE;
 }
 
 /* 顏色。預設是張瑋的黑橘；ink 是浸墨頁，day 是星冉的白藍，void 是 ??? 頁。
@@ -521,11 +521,22 @@ fieldset input:checked + label { border-color: var(--hot); background: #3a1807; 
 .trilogy h2 .fire { text-shadow: none; filter: drop-shadow(0 0 .1em #050403); }
 .trilogy-row { position: relative; display: grid; gap: 1.75em; margin-top: 2em; }
 .trilogy-intro { margin: 0; max-width: 34em; }
-.trilogy-go { position: relative; isolation: isolate; display: grid; align-content: center; justify-items: center; margin: 0; padding: 1.5em 1.25em; min-height: 7em; color: #140803; text-decoration: none; text-align: center; }
-.trilogy-go::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-a); background: linear-gradient(#fff4e2, #fff4e2) 0 100% / 100% 0 no-repeat #f0702a; }
-.trilogy-go b { font-family: var(--ming); font-weight: 900; font-size: 2em; line-height: 1.2; letter-spacing: .04em; }
-a.trilogy-go:hover::before, a.trilogy-go:focus-visible::before { background-size: 100% 100%; }
-.motion .trilogy-go::before { transition: background-size .45s var(--flow); }
+/* 三部曲入口按鈕：上層橘紙，下層一張錯開的深色紙當厚度，右邊黑色撕紙放箭頭。滑過往下壓一點，按下去整張壓平 */
+.trilogy-go { --d: .5em; position: relative; isolation: isolate; display: grid; margin: 0 0 var(--d); color: #140803; text-decoration: none; }
+.trilogy-go::after { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-b); background: #8f3410; transform: translate(.25em, var(--d)); }
+.trilogy-go > span { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 7em; }
+.trilogy-go > span::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--cut-a); background: linear-gradient(#fff4e2, #fff4e2) 0 100% / 100% 0 no-repeat #f0702a; }
+.trilogy-go b { padding-left: .5em; font-family: var(--ming); font-weight: 900; font-size: 2em; line-height: 1.2; letter-spacing: .04em; text-align: center; }
+.trilogy-go i { align-self: stretch; display: grid; place-items: center; width: 5.25em; margin: 1.125em 1.25em 1.125em .5em; clip-path: var(--cut-b); background: #140803; color: #ff983c; }
+.trilogy-go svg { width: 3.5em; height: 3.5em; fill: currentColor; }
+a.trilogy-go:hover > span::before, a.trilogy-go:focus-visible > span::before { background-size: 100% 100%; }
+a.trilogy-go:hover { color: #140803; }
+.trilogy-go:hover > span { transform: translate(.08em, .18em); }
+.trilogy-go:active > span { transform: translate(.25em, var(--d)); }
+.motion .trilogy-go > span { transition: transform .18s ease-out; }
+.motion .trilogy-go > span::before { transition: background-size .45s var(--flow); }
+.motion .trilogy-go svg { transition: transform .35s var(--flow); }
+.motion .trilogy-go:hover svg, .motion .trilogy-go:focus-visible svg { transform: translateX(.35em); }
 .trilogy-hand { display: none; }
 .trilogy-films { display: grid; margin-top: 2.5em; }
 .trilogy-films li { position: relative; }
@@ -570,7 +581,7 @@ a.trilogy-go:hover::before, a.trilogy-go:focus-visible::before { background-size
   .trilogy-eye { left: 0; width: 100%; margin: 0; } .trilogy-eye img { width: max(92em, 100%); max-width: none; margin-left: min(0em, (100vw - 92em) / 2); } .trilogy-eye > img:first-child { height: 26.6em; object-fit: cover; object-position: 50% 42%; }
   .trilogy h2 { font-size: 7.75em; }
   .trilogy-row { grid-template-columns: minmax(0, 1fr) 27em; gap: 4em; align-items: center; margin-top: 2.5em; }
-  .trilogy-go { min-height: 9em; } .trilogy-go b { font-size: 2.75em; }
+  .trilogy-go > span { min-height: 9em; } .trilogy-go b { font-size: 2.75em; } .trilogy-go i { width: 6.5em; } .trilogy-go svg { width: 4.5em; height: 4.5em; }
   .trilogy-films { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2em; margin-top: 4em; }
 }
 @media (min-width: 84em) {
